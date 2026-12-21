@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {recordContactWound} from '../src/injuries/contact-wounds.mjs';
+test('contact becomes local wound',()=>{const event={id:'a',kind:'cut',contact:{region:'arm',point:{x:4,y:1,z:2}},origin:{x:3,z:2},power:10};const w=recordContactWound([],event);assert.deepEqual(w[0].point,{x:1,y:1,z:0});assert.equal(w[0].aspect,4);assert.equal(recordContactWound(w,event),w);assert.equal(recordContactWound(w,{...event,id:'b',power:0}),w);});
