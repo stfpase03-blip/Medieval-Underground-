@@ -1,0 +1,10 @@
+# Projektkarte
+src/core/state.mjs: Spielzustand und Trefferverarbeitung.
+src/combat/hit.mjs: Trefferereignisse und Validierung.
+src/injuries/effects.mjs: abstrakte Verletzungseffekte.
+src/mobile/quality.mjs: Grafikprofile.
+tests/core.test.mjs: drei deterministische Tests, npm test.
+AGENTS.md: Arbeitsregeln und Kostensperre.
+docs/CURRENT_STATE.md: Stand.
+docs/NEXT_TASK.md: nächster Auftrag.
+Rendering und Simulation bleiben getrennt.
