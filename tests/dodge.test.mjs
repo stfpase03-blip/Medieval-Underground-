@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createCombatState,beginDodge,tickCombat,performAttack} from '../src/combat/actions.mjs';import {createDuel} from '../src/core/duel.mjs';
+test('dodge consumes stamina and avoids a hit temporarily',()=>{const s=beginDodge(createCombatState());assert.equal(s.stamina,75);assert.equal(beginDodge(s),s);const d=createDuel();const p=[{x:0,z:0},{x:0,z:1}];assert.equal(performAttack(d,[createCombatState(),s],p,0,'cut').duel.fighters[1].health,100);assert.equal(tickCombat(s,.3).dodge,0);});
