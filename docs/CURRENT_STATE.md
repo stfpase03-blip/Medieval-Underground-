@@ -3,3 +3,6 @@ Spielkern, Treffer, abstrakte Verletzungseffekte, Grafikprofile und drei Testfä
 
 ## 0.2
 Simulationsuhr und Multitouch-Zustand ergänzt. Acht Testfälle insgesamt; Ausführung noch offen. Keine 3D-Engine oder Veröffentlichung. Nächster Schritt: Tests lokal ausführen und kostenlose Engine prüfen.
+
+## 0.3
+Duellzustand und zwei Tests ergänzt. Insgesamt zehn Testfälle, Ausführung weiterhin offen. Keine sichtbare 3D-Version. Nächster Schritt: Tests ausführen, Engine prüfen.
