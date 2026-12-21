@@ -1,0 +1,1 @@
+export function opponentStep(position,target,dt){const dx=target.x-position.x,dz=target.z-position.z,d=Math.hypot(dx,dz);if(d<=1.5)return {position,attack:true};const step=Math.min(d-1.5,dt*1.6);return {position:{x:position.x+dx/d*step,z:position.z+dz/d*step},attack:false};}
