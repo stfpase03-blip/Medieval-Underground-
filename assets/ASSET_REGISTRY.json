@@ -10,8 +10,11 @@
         "OBJ",
         "Blend"
       ],
-      "status": "candidate",
-      "note": "Animated knight; convert to glTF"
+      "status": "publisher-license-verified",
+      "note": "Animated knight; convert to glTF",
+      "downloaded": false,
+      "integrated": false,
+      "verifiedDate": "2026-12-21"
     },
     {
       "id": "castle",
@@ -20,7 +23,10 @@
       "formats": [
         "glTF"
       ],
-      "status": "candidate"
+      "status": "publisher-license-verified",
+      "downloaded": false,
+      "integrated": false,
+      "verifiedDate": "2026-12-21"
     },
     {
       "id": "village",
@@ -32,5 +38,11 @@
       "status": "candidate",
       "note": "Free standard edition only"
     }
-  ]
+  ],
+  "engine": {
+    "version": "7.54.3",
+    "license": "Apache-2.0",
+    "source": "https://cdnjs.com/libraries/babylonjs/7.54.3",
+    "status": "version-and-license-verified"
+  }
 }
