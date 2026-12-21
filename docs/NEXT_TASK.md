@@ -1,2 +1,16 @@
 # Nächster Auftrag
-Die zehn bisherigen Tests sind bestanden. Babylon.js-Lizenz und kostenlose Bezugsquelle prüfen, konkrete Version fixieren. Kleine Arena mit Platzhalterfiguren, Third-Person-Kamera und Touchsteuerung erstellen. Simulation vom Rendering trennen. Keine kostenpflichtigen Dienste; privates Repository beibehalten. Safari auf echtem iPhone testen.
+Budget 0 EUR; Repository privat lassen. Keine kostenpflichtigen Fallbacks.
+
+## Bestand
+Arena, Touchsteuerung, Gegner-KI, Duell, GLB-Adapter und Animationscontroller vorhanden. Platzhaltergrafik. Tests vorhanden, aktueller Gesamtlauf nicht verifiziert.
+
+## Prioritäten
+1. Tests lokal ohne kostenpflichtige CI ausführen; Browserstart prüfen.
+2. Original-GLB und Lizenznachweis beschaffen, Dateigröße und Rig prüfen. Keine unbestätigten Downloads als integriert markieren.
+3. Lokale Modelle mit Arena verbinden, Animationen zuordnen und Treffer synchronisieren.
+4. Kampfzustände, Ausdauer, Paraden, Stiche und Ausweichen implementieren und testen.
+5. Burghof im stilisierten Realismus, danach weitere Maps. iPhone-Safari-Praxistest.
+6. Kostenlosen privaten Testzugang klären; keine Veröffentlichung ohne Freigabe.
+
+## Blocker
+Externe Binärdateien noch nicht verfügbar; tatsächliche Rig-Kompatibilität und Browserleistung unbekannt. Keine behaupteten Testergebnisse ohne Ausführung.
