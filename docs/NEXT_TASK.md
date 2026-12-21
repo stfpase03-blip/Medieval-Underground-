@@ -14,3 +14,6 @@ Arena, Touchsteuerung, Gegner-KI, Duell, GLB-Adapter und Animationscontroller vo
 
 ## Blocker
 Externe Binärdateien noch nicht verfügbar; tatsächliche Rig-Kompatibilität und Browserleistung unbekannt. Keine behaupteten Testergebnisse ohne Ausführung.
+
+## Fortschritt dieser Sitzung
+Ausdauer, Regeneration, Stich, Block und Angriffs-Erholungszeit in actions.mjs implementiert und in main.mjs sowie Touch-UI eingebunden. Drei Tests erstellt, nicht ausgeführt. Nächste Kampfaufgaben: Ausweichen, gerichtete Treffer, zeitlich synchronisierte Animationen, Gegnerverteidigung. Vorläufige Balancewerte sind keine finalen Designentscheidungen.
