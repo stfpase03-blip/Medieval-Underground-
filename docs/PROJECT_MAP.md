@@ -12,3 +12,6 @@ Rendering und Simulation bleiben getrennt.
 src/core/clock.mjs: feste Simulationsschritte, begrenztes Nachholen, Reset.
 src/mobile/input.mjs: unabhängige Eingaben mehrerer Finger.
 tests/clock.test.mjs und tests/input.test.mjs: fünf zusätzliche Tests.
+
+src/core/duel.mjs: unabhängiger Duellzustand, Treffer am Gegner, Sieger.
+tests/duel.test.mjs: zwei Duelltests.
