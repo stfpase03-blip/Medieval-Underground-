@@ -19,3 +19,8 @@ tests/duel.test.mjs: zwei Duelltests.
 src/graphics/viewport.mjs: skalierte Renderauflösung.
 src/graphics/capabilities.mjs: WebGL2-Erkennung; separaten Prüfcanvas verwenden.
 tests/graphics.test.mjs: drei Grafiktests.
+
+index.html: Browser-Einstieg.
+src/main.mjs: Initialisierung und Grafikprüfung.
+src/mobile/game.css: mobile Oberfläche.
+src/mobile/bind-controls.mjs: Pointer-Events und Eingabereset.
