@@ -57,10 +57,12 @@
     {
       "name": "Medieval guard captain, rigged + 10 animations",
       "sizeMB": 3.8,
-      "source": "https://vibeassets.io/",
+      "source": "https://vibeassets.io/a/9h7odik5fl",
       "licenseClaim": "CC0",
-      "status": "candidate; individual file and license not verified",
-      "integrated": false
+      "status": "publisher CC0 claim verified; file not inspected; test character only",
+      "integrated": false,
+      "download": "https://vibeassets.io/download/9h7odik5fl",
+      "note": "10 clips mostly gestures; no sword combat or locomotion clips; 24 joints, 1024 JPEG textures"
     },
     {
       "name": "Medieval man-at-arms in gambeson and mail coif, rigged",
