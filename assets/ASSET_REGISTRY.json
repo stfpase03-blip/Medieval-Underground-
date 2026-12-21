@@ -72,5 +72,31 @@
       "status": "candidate; individual file and license not verified",
       "integrated": false
     }
+  ],
+  "animationCandidates": [
+    {
+      "source": "https://quaternius.com/packs/universalanimationlibrary.html",
+      "license": "CC0",
+      "scope": "free tier only",
+      "status": "publisher verified; files not imported"
+    },
+    {
+      "source": "https://quaternius.com/packs/universalanimationlibrary2.html",
+      "license": "CC0",
+      "scope": "free tier only",
+      "status": "publisher verified; files not imported"
+    },
+    {
+      "source": "https://kinemiq.app/animations/sword-slash/",
+      "role": "attack",
+      "license": "CC0",
+      "status": "candidate"
+    },
+    {
+      "source": "https://kinemiq.app/animations/block-with-the-sword/",
+      "role": "block",
+      "license": "CC0",
+      "status": "candidate"
+    }
   ]
 }
