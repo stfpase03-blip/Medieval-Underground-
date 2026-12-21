@@ -1,0 +1,1 @@
+export function detectGraphics(canvas){try{const gl=canvas.getContext('webgl2');return {webgl2:!!gl,maxTextureSize:gl?gl.getParameter(gl.MAX_TEXTURE_SIZE):0};}catch{return {webgl2:false,maxTextureSize:0};}}
