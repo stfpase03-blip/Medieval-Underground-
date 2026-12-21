@@ -15,3 +15,7 @@ tests/clock.test.mjs und tests/input.test.mjs: fünf zusätzliche Tests.
 
 src/core/duel.mjs: unabhängiger Duellzustand, Treffer am Gegner, Sieger.
 tests/duel.test.mjs: zwei Duelltests.
+
+src/graphics/viewport.mjs: skalierte Renderauflösung.
+src/graphics/capabilities.mjs: WebGL2-Erkennung; separaten Prüfcanvas verwenden.
+tests/graphics.test.mjs: drei Grafiktests.
