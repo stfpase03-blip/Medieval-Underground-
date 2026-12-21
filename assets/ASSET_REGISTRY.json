@@ -44,5 +44,31 @@
     "license": "Apache-2.0",
     "source": "https://cdnjs.com/libraries/babylonjs/7.54.3",
     "status": "version-and-license-verified"
-  }
+  },
+  "visualCandidates": [
+    {
+      "name": "Realistic medieval knight in Gothic plate armour, rigged",
+      "sizeMB": 7.9,
+      "source": "https://vibeassets.io/",
+      "licenseClaim": "CC0",
+      "status": "candidate; individual file and license not verified",
+      "integrated": false
+    },
+    {
+      "name": "Medieval guard captain, rigged + 10 animations",
+      "sizeMB": 3.8,
+      "source": "https://vibeassets.io/",
+      "licenseClaim": "CC0",
+      "status": "candidate; individual file and license not verified",
+      "integrated": false
+    },
+    {
+      "name": "Medieval man-at-arms in gambeson and mail coif, rigged",
+      "sizeMB": 7.3,
+      "source": "https://vibeassets.io/",
+      "licenseClaim": "CC0",
+      "status": "candidate; individual file and license not verified",
+      "integrated": false
+    }
+  ]
 }
