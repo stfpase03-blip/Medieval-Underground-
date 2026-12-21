@@ -3,3 +3,6 @@ Alle zehn vorhandenen Testfälle am 21.12.2026 lokal mit Node.js erfolgreich aus
 
 ## 0.4
 Grafikvorbereitung ergänzt. Drei neue Tests noch nicht ausgeführt. Insgesamt 13 Testfälle. Engine und echte iPhone-Prüfung offen.
+
+## 0.5
+Browser-Einstieg, Touchbuttons und Eingabebindung erstellt. Noch keine 3D-Darstellung, keine Veröffentlichung oder Browserprüfung. 13 Testfälle vorhanden. Nächster Schritt: Engine und Arena integrieren.
