@@ -1,0 +1,4 @@
+// Candidate anatomical correspondence, not a validated retarget transform.
+export const rigMapping=Object.freeze({pelvis:'Hips',spine_01:'Spine02',spine_02:'Spine01',spine_03:'Spine',neck_01:'neck',Head:'Head',clavicle_l:'LeftShoulder',upperarm_l:'LeftArm',lowerarm_l:'LeftForeArm',hand_l:'LeftHand',clavicle_r:'RightShoulder',upperarm_r:'RightArm',lowerarm_r:'RightForeArm',hand_r:'RightHand',thigh_l:'LeftUpLeg',calf_l:'LeftLeg',foot_l:'LeftFoot',ball_l:'LeftToeBase',thigh_r:'RightUpLeg',calf_r:'RightLeg',foot_r:'RightFoot',ball_r:'RightToeBase'});
+export const clipMapping=Object.freeze({idle:'Sword_Idle',walk:'Walk_Loop',run:'Sprint_Loop',cut:'Sword_Attack',block:'Sword_Block',dodge:'Roll',hit:'Hit_Chest',death:'Death01',heavy:'Sword_Heavy_Combo'});
+export function inspectMapping(sourceNames,targetNames){const s=new Set(sourceNames),t=new Set(targetNames);return Object.entries(rigMapping).filter(([a,b])=>!s.has(a)||!t.has(b));}
