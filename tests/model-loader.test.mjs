@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {loadModel} from '../src/graphics/model-loader.mjs';
+test('reject external model URL',async()=>assert.rejects(loadModel({},null,'https://example.com/a.glb',null)));
+test('attach model and stop imported animations',async()=>{const node={},parent={};let stopped=false,disposed=false;const c={rootNodes:[node],animationGroups:[{stop(){stopped=true;}}],addAllToScene(){},dispose(){disposed=true;}};const B={SceneLoader:{async LoadAssetContainerAsync(root,file){assert.equal(root,'./assets/models/');assert.equal(file,'knight.glb');return c;}}};const m=await loadModel(B,{},'assets/models/knight.glb',parent);assert.equal(node.parent,parent);assert.ok(stopped);m.dispose();assert.ok(disposed);});
