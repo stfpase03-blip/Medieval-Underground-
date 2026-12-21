@@ -1,0 +1,1 @@
+export function createInput(){const active=new Map();return {set(id,action){active.set(id,action);},release(id){active.delete(id);},clear(){active.clear();},snapshot(){return [...new Set(active.values())].sort();}};}
