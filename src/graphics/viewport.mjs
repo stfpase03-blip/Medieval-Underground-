@@ -1,0 +1,1 @@
+export function viewportSize(width,height,scale=1){if(![width,height,scale].every(Number.isFinite)||width<=0||height<=0||scale<=0||scale>1)throw new RangeError('Invalid viewport');return {width:Math.max(1,Math.floor(width*scale)),height:Math.max(1,Math.floor(height*scale))};}
