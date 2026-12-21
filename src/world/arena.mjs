@@ -1,0 +1,2 @@
+export const arenaBounds=Object.freeze({minX:-8,maxX:8,minZ:-8,maxZ:8});
+export function moveInArena(position,actions,dt,speed=3){if(!Number.isFinite(dt)||dt<0||!Number.isFinite(speed)||speed<0)throw new RangeError('Invalid movement');let x=Number(actions.includes('right'))-Number(actions.includes('left')),z=Number(actions.includes('forward'))-Number(actions.includes('back'));const length=Math.hypot(x,z)||1;return {x:Math.max(-8,Math.min(8,position.x+x/length*dt*speed)),z:Math.max(-8,Math.min(8,position.z+z/length*dt*speed))};}
