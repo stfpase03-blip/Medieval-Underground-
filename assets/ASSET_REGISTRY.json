@@ -1,0 +1,36 @@
+{
+  "policy": "Only zero-cost assets; prefer CC0; verify downloaded files and license; no paid tiers.",
+  "assets": [
+    {
+      "id": "knight",
+      "source": "https://quaternius.com/packs/knightcharacter.html",
+      "license": "CC0-1.0",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "Blend"
+      ],
+      "status": "candidate",
+      "note": "Animated knight; convert to glTF"
+    },
+    {
+      "id": "castle",
+      "source": "https://kenney-assets.itch.io/castle-kit",
+      "license": "CC0-1.0",
+      "formats": [
+        "glTF"
+      ],
+      "status": "candidate"
+    },
+    {
+      "id": "village",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
+      "license": "CC0-1.0",
+      "formats": [
+        "glTF"
+      ],
+      "status": "candidate",
+      "note": "Free standard edition only"
+    }
+  ]
+}
