@@ -45,3 +45,21 @@ export function stoffMalen(tex,L){const g=tex.getContext(),S=256,a=L.uf??'#a51f2
   const m=L.muster;if(m==='geteilt')g.fillRect(128,0,128,S);if(m==='streifen')for(let i=0;i<4;i++)g.fillRect(16+i*64,0,32,S);if(m==='quer')for(let i=0;i<4;i++)g.fillRect(0,20+i*64,S,30);if(m==='schach')for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2)g.fillRect(i*64,j*64,64,64);if(m==='saum'){g.fillRect(0,S-26,S,26);g.fillRect(0,0,12,S);g.fillRect(S-12,0,12,S);}
   if(L.wappen&&W[L.wappen]){const c=document.createElement('canvas');c.width=c.height=S;const q=c.getContext('2d');q.fillStyle=L.wappenf??'#f4e6c4';q.translate(128,112);q.scale(1.15,.95);W[L.wappen](q);g.drawImage(c,0,0);}
   tex.update();}
+// Hand aus gebogenen Fingern. Ursprung = Handgelenk, z = Finger, y = Daumenseite, x = Handfläche (rechts) – links gespiegelt.
+// faust: Finger umschließen den Griff, der genau durch GRIFF läuft (passt zu wristOf in fighter.mjs). Sonst lockere Hand.
+const AL=.45,GRIFF=.085;
+export function handBauen(B,s,seite,faust,eisen){const T=[],q=seite,ca=Math.cos(AL),sa=Math.sin(AL),
+    // o = vom Gelenk zum Griff, g = Klingenrichtung, p = Handfläche
+    o=faust?[0,-sa,ca]:[0,0,1],g=faust?[0,ca,sa]:[0,1,0],M=[0,0,GRIFF],P=(a,b,c)=>new B.Vector3(q*c,M[1]+o[1]*a+g[1]*b,M[2]+o[2]*a+g[2]*b),
+    rohr=(pf,r,spitz=.82)=>{const n=pf.length-1;T.push(B.MeshBuilder.CreateTube('f',{path:pf,tessellation:9,radiusFunction:i=>r*(1-(1-spitz)*i/n),cap:0},s));for(const [v,k] of [[pf[0],1],[pf[n],spitz]]){const e=B.MeshBuilder.CreateSphere('k',{diameter:2*r*k,segments:7},s);e.position.copyFrom(v);T.push(e);}},
+    kugel=(v,x,y,z,dreh=faust?-AL:0)=>{const e=B.MeshBuilder.CreateSphere('p',{diameter:2,segments:12},s);e.scaling.set(x,y,z);e.position.copyFrom(v);e.rotation.x=-dreh;T.push(e);return e;};
+  // Handballen und Handrücken, Gelenk
+  kugel(faust?P(-.046,-.008,-.012):P(-.044,0,0),.030,.052,.052);kugel(faust?P(-.022,.002,-.026):P(-.012,.002,-.004),faust?.020:.021,.052,.036);kugel(new B.Vector3(0,0,-.004),.033,.036,.040,0);
+  for(let i=0;i<4;i++){const b=.0415-.0275*i,r=[.0162,.0168,.0162,.0146][i],pf=[];
+    if(faust){const R=.0185+r;for(let k=0;k<=12;k++){const a=(-112+k/12*262)*Math.PI/180;pf.push(P(Math.cos(a)*R,b-.002*i,Math.sin(a)*R));}kugel(P(Math.cos(-1.3)*R,b,Math.sin(-1.3)*R-.004),r*(eisen?1.28:1.1),r*1.02,r*1.25);}
+    else {const L=[.082,.090,.084,.068][i];let a=.12+.05*i,z=.012,x=-.004;for(let k=0;k<=9;k++){pf.push(P(z,b*(1+.05*k/9),x));z+=Math.cos(a)*L/9;x+=Math.sin(a)*L/9;a+=.135+.012*i;}}
+    rohr(pf,r);}
+  if(faust)rohr([P(-.050,.030,.004),P(-.036,.050,.022),P(-.012,.056,.041),P(.012,.050,.050),P(.030,.040,.046)],.0168,.86);else rohr([P(-.052,.030,.006),P(-.030,.052,.016),P(-.006,.062,.027),P(.016,.062,.036)],.0168,.84);
+  // Eisenplatten auf dem Handrücken
+  if(eisen)for(let i=0;i<2;i++)kugel(faust?P(-.052+.026*i,.002,-.030):P(-.050+.030*i,.002,-.017),.012,.050,.021);
+  const m=B.Mesh.MergeMeshes(T,true,true);m.isPickable=false;return m;}

@@ -15,3 +15,6 @@ Neuer farbiger Stil, 3D-Dorfplatz statt Foto-Hintergrund, Einhandschwerter, Umh�
 
 ## 0.8 – Menü, Modi und eigener Charakter (Branch claude/duell-stichwunden)
 Hauptmenü, Einstellungen, VS-Karte und Editor im Stil von Fighting Underground (dort nur gelesen, nichts geändert). Modi: Liga (8 Gegner, zwei Gewinnrunden, danach stärker von vorn), Training (Gegner steht, blockt oder kämpft, kein Blutverlust), Massaker (Wellen von links und rechts, Ziel wechselt mit dem Steuerkreuz). Drei Charakterplätze mit Art, Farben je Rüstungsteil, Körperbau, Helmen, Helmzier, Schultern, Kragen, Umhang mit Muster und Wappen, sechs Schwertformen. Schwertformen sind nur Aussehen. Speichern im Browser des Geräts (localStorage, Schlüssel mu-*). Nicht übernommen: Story, Turnier, Geld/Upgrades, Englisch. 53 Tests bestanden; quer und hoch in Chrome mit Software-Grafik durchgespielt. Offen: echtes iPhone, Bildrate im Massaker, Klang nach Gehör.
+
+## 0.8.1
+Fehler behoben: Beim Start eines Kampfes stürzte die Bildschleife ab (Anzeige rechnete mit zwei Kämpfern, bevor sie da waren). Hände neu: Faust um den Griff, lockere linke Hand (handBauen in zubehoer.mjs), Hände des Modells eingezogen. Oberfläche für flache Bilder angepasst. Prüfung ab jetzt immer auch mit laufender Bildschleife.

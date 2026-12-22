@@ -3,7 +3,7 @@ import {add,sub,mul,mad,dot,len,qmul,qinv,qrot,qbasis,cross,norm,orth,lerp} from
 import {addBloodPlugin} from './blood.mjs';
 import {BLADE} from '../duel/fighter.mjs';
 import {TEILE,NAMEN} from './teile.mjs';
-import {lin,farbe,stoffe,helmBauen,zierBauen,schulterBauen,klingeBauen,stoffMalen} from './zubehoer.mjs';
+import {lin,farbe,stoffe,helmBauen,zierBauen,schulterBauen,klingeBauen,stoffMalen,handBauen} from './zubehoer.mjs';
 export const loadModel=(B,scene,file,progress,base='./assets/models/')=>B.SceneLoader.LoadAssetContainerAsync(base,file,scene,progress);
 const HALB={kopf:.05,hals:.045,brust:.115,bauch:.12,schulter:.065,oberarm:.055,unterarm:.05,schenkel:.085,wade:.065};
 function schwertBauen(B,s,tag,shadow){const n=new B.TransformNode(tag+'schwert',s),pb=(k,c,me,ro)=>{const x=new B.PBRMaterial(tag+k,s);x.albedoColor=new B.Color3(...c);x.metallic=me;x.roughness=ro;x.backFaceCulling=false;return x;};
@@ -36,10 +36,14 @@ export function createFigure(B,stage,box,tag,{plate}){const typ=plate?'ritter':'
   const bones={},order=[],q0=n=>{const q=n.rotationQuaternion;return q?[q.x,q.y,q.z,q.w]:[0,0,0,1];};
   const go=(node,pn,pq,pp)=>{const name=node.name.slice(tag.length),t=mul([node.position.x,node.position.y,node.position.z],.01),q=qmul(pq,q0(node)),p=add(pp,qrot(pq,t));bones[name]={parent:pn,t,bindQ:q,bindP:p,node};order.push(name);for(const c of node.getChildren())go(c,name,q,p);};
   go(by('Hips'),null,[0,0,0,1],[0,0,0]);
+  // Die Hände des Modells sind offen und starr: bis auf die Stulpe einziehen (einmal je Modell), dafür eigene Hände
+  if(!box.ohneHand){box.ohneHand=true;const v=new Float32Array(mesh.getVerticesData('position')),mi=mesh.getVerticesData('matricesIndices'),mw=mesh.getVerticesData('matricesWeights'),nam=mesh.skeleton.bones.map(b=>b.name.replace(tag,'')),mx=mw[0]+mw[1]+mw[2]+mw[3];
+    for(const S of ['Left','Right']){const k=nam.indexOf(S+'Hand'),H=bones[S+'Hand'].bindP,D=norm(sub(H,bones[S+'ForeArm'].bindP));for(let j=0;j<v.length/3;j++){let w=0;for(let q=0;q<4;q++)if(mi[j*4+q]===k)w+=mw[j*4+q]/mx;if(w<.02)continue;const p=sub([v[j*3],v[j*3+1],v[j*3+2]],H),l=dot(p,D),t=Math.max(0,Math.min(1,(l-.012)/.03)),e=1-.93*Math.min(1,w*1.6)*t*t*(3-2*t);for(let a=0;a<3;a++)v[j*3+a]=H[a]+p[a]*e;}}
+    mesh.setVerticesData('position',v);}
   const ur=mesh.getVerticesData('position'),vn=mesh.getVerticesData('normal'),KG=plate?1.24:1.34;let vp=ur,h=1,look={},rig={bones};
   const schwert=schwertBauen(B,s,tag,stage.shadow),sword=schwert.n,sb=schwert.blut,cape=umhang(B,s,tag,stage.shadow),mat=stoffe(B,s,tag);
   const schal=B.MeshBuilder.CreateTorus(tag+'schal',{diameter:.25,thickness:.07,tessellation:26,updatable:true},s),schalP=schal.getVerticesData('position').slice();schal.rotationQuaternion=new B.Quaternion();schal.isPickable=false;stage.shadow.addShadowCaster(schal);
-  const knoten=n=>{const k=new B.TransformNode(tag+n,s);k.rotationQuaternion=new B.Quaternion();return k;},kopf=knoten('kopf'),schL=knoten('schulterL'),schR=knoten('schulterR');let anbau=[];
+  const knoten=n=>{const k=new B.TransformNode(tag+n,s);k.rotationQuaternion=new B.Quaternion();return k;},kopf=knoten('kopf'),schL=knoten('schulterL'),schR=knoten('schulterR'),haR=knoten('handR'),haL=knoten('handL');for(const [k,q,f] of [[haR,1,true],[haL,-1,false]]){const m=handBauen(B,s,q,f,plate);m.parent=k;stage.shadow.addShadowCaster(m);k.hand=m;}let anbau=[];
   // Maße des Kopfes für Helme und Zier
   const K=(()=>{const c=bones.Head.bindP;let t=0,x=0,z0=9,z1=-9;for(let i=0;i<ur.length;i+=3){const y=ur[i+1]-c[1];if(y>t)t=y;if(y>.05&&y<.15){x=Math.max(x,Math.abs(ur[i]-c[0]));z0=Math.min(z0,ur[i+2]);z1=Math.max(z1,ur[i+2]);}}return {top:t,y0:0,rx:x,rz:(z1-z0)/2,zc:(z1+z0)/2-c[2]};})();
   // Körperbau: Punkte rund um die Knochen verschieben
@@ -51,14 +55,15 @@ export function createFigure(B,stage,box,tag,{plate}){const typ=plate?'ritter':'
         if(a>.02&&sa){const n=naechster(x,y,z,kA[q]);dx+=(x-n[0])*sa*a;dy+=(y-n[1])*sa*a;dz+=(z-n[2])*sa*a;}if(b>.02&&sl){const n=naechster(x,y,z,kB[q]);dx+=(x-n[0])*sl*b;dy+=(y-n[1])*sl*b;dz+=(z-n[2])*sl*b;}
         if(c>.02){dx+=x*st*c;dz+=z*st*c;if(ba){const g=Math.exp(-(((y-1.13)/.15)**2))*c;dz+=(z>0?1:.15)*ba*g*Math.min(1,Math.abs(z)*9);dx+=x*ba*1.6*g;}}vp[i]+=dx;vp[i+1]+=dy;vp[i+2]+=dz;}}
     if(!mesh.eigen){mesh.makeGeometryUnique();mesh.eigen=true;}mesh.setVerticesData('position',vp,true);}
-  function anziehen(L){look=L;h=.94+.12*(L.hoehe??.5);bones.Hips.node.scaling.setAll(h);const kg=KG*(.88+.24*(L.kopf??.5));bones.Head.node.scaling.setAll(kg);for(const q of ['LeftHand','RightHand'])bones[q].node.scaling.setAll(1.32);for(const q of ['LeftFoot','RightFoot'])bones[q].node.scaling.setAll(1.18);
+  function anziehen(L){look=L;h=.94+.12*(L.hoehe??.5);bones.Hips.node.scaling.setAll(h);const kg=KG*(.88+.24*(L.kopf??.5));bones.Head.node.scaling.setAll(kg);for(const q of ['LeftFoot','RightFoot'])bones[q].node.scaling.setAll(1.18);
     const rb={};for(const n in bones){const b=bones[n];rb[n]={...b,t:mul(b.t,h),bindP:mul(b.bindP,h)};}rig={bones:rb};kopf.scaling.setAll(kg*h);schL.scaling.setAll(h*(1+((L.arme??.5)-.5)*.3));schR.scaling.copyFrom(schL.scaling);koerper(L);
     NAMEN[typ].forEach((n,k)=>{const c=L.farben?.[n],b=TEILE[typ][k];if(n==='haut'){const g=c?lin(c).map((v,i)=>v*.62/b[1+i]):null;blood.farbe(k,g,-1);}else if(n==='bart'&&L.bart==='ohne'){blood.farbe(k,lin(L.farben?.haut??'#e8a277').map(v=>v*.56),b[0]*1.25);}else if(n==='bart'&&L.bart==='stoppel'){const u=lin(L.farben?.haut??'#e8a277'),v=lin(c??'#7b4522');blood.farbe(k,u.map((x,i)=>x*.36+v[i]*.3),b[0]);}else blood.farbe(k,c?lin(c):null,b[0]);});
     for(const a of anbau){stage.shadow.removeShadowCaster(a);a.dispose();}anbau=[];const an=(o,k)=>{for(const m of o){m.parent=k;m.isPickable=false;stage.shadow.addShadowCaster(m);anbau.push(m);}};
     const he=helmBauen(B,s,plate?'ohne':L.helm??'ohne',K,mat,L);an(he.o,kopf);an(zierBauen(B,s,L.zierde??'ohne',K,he.h,mat,L),kopf);an(schulterBauen(B,s,L.schulter??'ohne',1,mat,L),schL);an(schulterBauen(B,s,L.schulter??'ohne',-1,mat,L),schR);
     const kr=L.kragen??'schal',pz=kr==='pelz';if(kr!=='ohne'){const q=schalP.slice();let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;if(pz)for(let i=0;i<q.length;i+=3){const g=.55+rn()*.75,l=Math.hypot(q[i],q[i+2])||1;q[i]*=1.2+.24*g*(l>.12?1:0);q[i+2]*=1.2+.24*g*(l>.12?1:0);q[i+1]=q[i+1]*(1.1+g*.5)-.02;}schal.updateVerticesData('position',q);const nn=[];B.VertexData.ComputeNormals(q,schal.getIndices(),nn);schal.updateVerticesData('normal',nn);schal.material=mat('kragen',L.kragenf??L.uf??'#a51f22',0,.9);}
+    {const hm=plate?mat('hand',L.farben?.ruest??'#8fa3bd',.72,.36):mat('hand',L.farben?.leder??'#7d4526',0,.76);haR.hand.material=haL.hand.material=hm;haR.scaling.setAll(1.06);haL.scaling.setAll(1.06*h);}
     schal.scaling.set(1.12*h,1.15*h,h);if(L.umhang!=='ohne')cape.look(L);schwert.bau(L);sicht();}
-  let an=true;const sicht=()=>{mesh.setEnabled(an);sword.setEnabled(an);cape.m.setEnabled(an&&look.umhang!=='ohne');schal.setEnabled(an&&look.kragen!=='ohne');for(const k of [kopf,schL,schR])k.setEnabled(an);tr.setEnabled(an);};
+  let an=true;const sicht=()=>{mesh.setEnabled(an);sword.setEnabled(an);cape.m.setEnabled(an&&look.umhang!=='ohne');schal.setEnabled(an&&look.kragen!=='ohne');for(const k of [kopf,schL,schR,haR,haL])k.setEnabled(an);tr.setEnabled(an);};
   // Lichtspur der Klinge
   const TN=14,tr=new B.Mesh(tag+'spur',s),tp=new Float32Array(TN*6),tc=new Float32Array(TN*8),ti=[];for(let i=0;i<TN-1;i++){const k=i*2;ti.push(k,k+1,k+2,k+1,k+3,k+2);}{const vd=new B.VertexData();vd.positions=tp;vd.colors=tc;vd.indices=ti;vd.normals=new Float32Array(TN*6).fill(0).map((_,i)=>i%3===1?1:0);vd.applyToMesh(tr,true);}
   const tm=new B.StandardMaterial(tag+'spur',s);tm.emissiveColor=B.Color3.White();tm.disableLighting=true;tm.backFaceCulling=false;tr.material=tm;tr.hasVertexAlpha=true;tr.alwaysSelectAsActiveMesh=true;tr.isPickable=false;tr.applyFog=false;let spur=[];
@@ -76,7 +81,7 @@ export function createFigure(B,stage,box,tag,{plate}){const typ=plate?'ritter':'
       for(const o of wounds){o.age+=dt;if(!mitBlut)continue;if(o.kind==='platte'){if(!o.set){o.set=1;blood.set(o.i,{pos:mul(o.pos,1/h),line:o.line??[.03,0,0],n:o.n,art:2});}continue;}
         const k=1-Math.exp(-o.age/4.5*(f.dead?.35:1)),g=o.part==='hals'?1.35:1,cut=o.kind==='schnitt',auf=Math.min(1,o.age*14);
         blood.set(o.i,{pos:mul(o.pos,1/h),n:o.n,line:cut?mul(o.line,.35+.65*auf):[0,0,0],art:cut?1:0,soak:((cut?.018:.022)+.012*o.depth+(cut?.032:.045)*(.6+o.depth)*g*k)*(plate?.7:1),drip:(.05+.42*k)*(.55+o.depth*.65)*g,width:.012+.011*o.depth,hole:cut?.010+.011*o.depth:.014+.007*o.depth});}
-      const nk=f.pose.pos.neck;schal.position.set(nk[0],nk[1]+.035,nk[2]);schal.rotationQuaternion.set(...f.pose.chestD);if(look.umhang!=='ohne')cape.step(f,dt,zeit);const ha=(k,n)=>{const q=f.pose.pos[n];k.position.set(...q);k.rotationQuaternion.set(...qmul(W[n],qinv(bones[n].bindQ)));};ha(kopf,'Head');if(anbau.length){ha(schL,'LeftArm');ha(schR,'RightArm');}
+      const nk=f.pose.pos.neck;schal.position.set(nk[0],nk[1]+.035,nk[2]);schal.rotationQuaternion.set(...f.pose.chestD);if(look.umhang!=='ohne')cape.step(f,dt,zeit);const ha=(k,n)=>{const q=f.pose.pos[n];k.position.set(...q);k.rotationQuaternion.set(...qmul(W[n],qinv(bones[n].bindQ)));};ha(kopf,'Head');for(const [k,S,n] of [[haR,'R','RightHand'],[haL,'L','LeftHand']]){const a=f.pose['arm'+S],F=norm(a.F),T=norm(orth(a.T,F));k.position.set(...f.pose.pos[n]);k.rotationQuaternion.set(...qbasis(cross(T,F),T,F));}if(anbau.length){ha(schL,'LeftArm');ha(schR,'RightArm');}
       // Klingenspur nur bei schnellen Bewegungen
       if(f.sword){const tip=mad(f.sword.p,f.sword.dir,BLADE),l=spur[0],v=l&&dt>0?len(sub(tip,l.a))/dt:0;spur.unshift({a:tip,b:mad(f.sword.p,f.sword.dir,BLADE*.35),g:Math.min(1,Math.max(0,(v-9)/22))});if(spur.length>TN)spur.pop();}else spur=[];
       for(let i=0;i<TN;i++){const q=spur[Math.min(i,spur.length-1)],a=q??{a:[0,-5,0],b:[0,-5,0],g:0};tp.set(a.a,i*6);tp.set(a.b,i*6+3);const al=(q?a.g:0)*(1-i/(TN-1))**1.5*.6;tc.set([1,.98,.9,al,1,.98,.9,al*.1],i*8);}tr.updateVerticesData('position',tp);tr.updateVerticesData('color',tc);
