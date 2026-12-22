@@ -15,7 +15,7 @@ export function createKern(m,rnd=Math.random){const F=m.F;
     if(ok){A.parried(false);D.shove(dir,heavy?.8:.35);D.sp.armR.v=mad(D.sp.armR.v,dir,heavy?2.4:1.2);m.ev.push({type:'parade',at,by:j,heavy});}
     else {D.daze(dir,1.1);m.ev.push({type:'parade',at,by:j,broken:true});}};
   const treffer=(A,D,a,c,dir,swing,i,j)=>{a.hit=true;const kind=a.k==='stich'?'stich':'schnitt',open=D.openT>0||!!D.act?.angriff;
-    let depth=kind==='stich'?clamp(.55+(c.rest-.05)*1.4,.5,1):clamp(a.m.depth*(.85+.35*rnd()),.35,1);
+    let depth=kind==='stich'?clamp(.55+(c.rest-.05)*1.4,.5,1):clamp(a.m.depth*(.85+.35*rnd())*(a.frisch??1),.3,1);
     const res=resolveHit({plate:D.plate,zone:c.zone,kind,depth,open,roll:rnd(),heavy:a.m.heavy}),into=D.p[0]>A.p[0]?[1,0,0]:[-1,0,0],stoss=kind==='stich'?dir:norm(add(into,mul(swing,.5)));
     const w={who:j,by:i,zone:c.zone,part:part(c.zone),bone:c.bone,point:c.point,dir:stoss,swing,heavy:!!a.m.heavy,bind:D.toBind(c.bone,c.point),bindDir:D.dirToBind(c.bone,kind==='stich'?dir:into),bindSwing:D.dirToBind(c.bone,swing)};
     if(res.kind==='platte'){m.ev.push({type:'platte',...w,kind:'platte',depth,stich:kind==='stich',w:{...w,kind:'platte',depth}});D.stam=Math.max(0,D.stam-(a.m.heavy?16:9));D.stopT=.03;A.stopT=.05;

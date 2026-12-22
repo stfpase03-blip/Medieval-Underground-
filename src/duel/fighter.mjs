@@ -42,7 +42,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
   f.start=(kind,aim='rumpf',chain=false)=>{const e=f.fx,m=MOVES[kind];
     if(!m||!f.alive||f.act&&!chain||!f.hasSword||e.kneel&&kind!=='stich'||f.knieT>.1||f.stam<m.cost*.5)return false;
     f.stam=Math.max(0,f.stam-m.cost*(plate?1.08:1));
-    f.act={k:kind,m,angriff:true,clip:!!m.clip,t:0,u:m.skip&&!chain?m.skip:0,aim,hit:false,sp:1/(e.handling*(plate?.94:1)),lunge:0,phase:'aus',ry:rnd()};f.clutch=null;f.buf=null;return true;};
+    f.act={k:kind,m,angriff:true,clip:!!m.clip,t:0,u:m.skip&&!chain?m.skip:0,aim,hit:false,frisch:.62+.38*clamp(f.stam/45),sp:1/(e.handling*(plate?.94:1)*(.62+.38*clamp(f.stam/45))),lunge:0,phase:'aus',ry:rnd()};f.clutch=null;f.buf=null;return true;};
   f.queue=(kind,aim)=>{if(f.act?.angriff)f.buf={kind,aim,t:.55};};
   f.dodge=(mx,mz)=>{const a=f.act;if(!f.alive||a&&!(a.angriff&&a.phase==='zurueck')||f.stam<10||f.fx.kneel||f.knieT>.1)return false;f.stam-=10;
     const l=Math.hypot(mx,mz);f.act={k:'weg',t:0,d:rotW(l>.2?[mx/l,0,mz/l]:[0,0,-1])};f.ev.push({type:'sprung'});return true;};

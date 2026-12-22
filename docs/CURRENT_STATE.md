@@ -22,3 +22,7 @@ Fehler behoben: Beim Start eines Kampfes stürzte die Bildschleife ab (Anzeige r
 ## 0.9 – Flüssig, klar, Wunden im Mittelpunkt
 Rangfolge des Besitzers: flüssig, clean wie eine Serie, realistische Wunden, packende Kämpfe. Kein Schmuck (Hörner, Umhang, Wappen usw. entfernt). Genau ein eigener Kämpfer (localStorage mu-held): Rüstung, Helm (jeder auf jede Rüstung), Farben, Körper, Schwert. Liga und Massaker mit zufälligen, stimmig gekleideten Gruppen (GRUPPEN in helden.mjs).
 Technik: Farben der Figuren werden im Shader aus der Ruhelage berechnet (kein Farbbild, keine Nähte), Dorf/Bäume/Gras unbeleuchtet mit fest eingerechnetem Licht (backen in stage.mjs), Bild in voller Auflösung (senkt nur, wenn es messbar hilft), Zeitschritte ohne Rest (createTakt), Tempo 1,28 mit Einstellung, Zeitlupe nur beim letzten Treffer und perfekter Abwehr. Zeichenaufwand in Software-Grafik 2539 -> 889 ms, Rechnen 2,6 -> 0,3 ms je Bild.
+
+## 0.9.1
+Duelle schwerer: Gegner erkennen wiederholte Angriffe, brechen aus Trefferserien aus und kontern (lernt in fencer.mjs). Wer ohne Ausdauer schlägt, ist langsamer und schwächer (beide Seiten). Gemessen: reines Draufhauen auf Normal Gegner 5: 25 %, ab Gegner 6 fast 0 %.
+Idee des Besitzers, noch nicht entschieden: Kampf gegen viele als Standard; Beine abtrennen, Gegner verbluten, können nicht mehr laufen (zuerst im Massaker).
