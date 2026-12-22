@@ -5,7 +5,7 @@ export function createStage(B,canvas,base='./assets/'){
   engine.setHardwareScalingLevel(1/Math.min(globalThis.devicePixelRatio||1,2));
   const scene=new B.Scene(engine);scene.useRightHandedSystem=true;scene.skipPointerMovePicking=true;scene.clearColor=new B.Color4(.4,.5,.65,1);
   const camera=new B.FreeCamera('kamera',new B.Vector3(0,1.5,5),scene);camera.minZ=.08;camera.maxZ=120;camera.fov=.72;
-  const env=B.CubeTexture.CreateFromPrefilteredData(base+'arena/sky.env',scene);scene.environmentTexture=env;scene.environmentIntensity=1.05;
+  const env=new B.HDRCubeTexture(base+'arena/light.hdr',scene,128,false,true,false,true);scene.environmentTexture=env;scene.environmentIntensity=1.05;
   const ip=scene.imageProcessingConfiguration;ip.toneMappingEnabled=true;ip.toneMappingType=1;ip.exposure=1.18;ip.contrast=1.12;
   const sun=new B.DirectionalLight('sonne',new B.Vector3(-SUN[0]*.73,-.68,-SUN[2]*.73),scene);sun.intensity=4.2;sun.diffuse=new B.Color3(1,.945,.86);sun.autoUpdateExtends=false;sun.autoCalcShadowZBounds=false;
   sun.orthoLeft=-3.4;sun.orthoRight=3.4;sun.orthoBottom=-3.4;sun.orthoTop=3.4;sun.shadowMinZ=1;sun.shadowMaxZ=24;

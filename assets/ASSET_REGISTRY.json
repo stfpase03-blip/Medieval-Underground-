@@ -156,7 +156,7 @@
       "source": "https://polyhaven.com/a/teutonic_castle_moat",
       "files": [
         "assets/arena/sky.jpg",
-        "assets/arena/sky.env"
+        "assets/arena/light.hdr"
       ],
       "note": "Moderne Tür und modernes Gebäude wegretuschiert",
       "license": "CC0-1.0",
