@@ -1,1 +1,39 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Medieval Underground</title><link rel="stylesheet" href="./src/mobile/game.css"></head><body><canvas id="arena" aria-label="Ritterarena"></canvas><div id="status" role="status">Arena wird geladen…</div><button id="restart" hidden>Neuer Kampf</button><div id="controls"><button data-action="left">←</button><button data-action="right">→</button><button data-action="forward">↑</button><button data-action="back">↓</button><button data-action="attack">Schlag</button><button data-action="thrust">Stich</button><button data-action="guard">Block</button><button data-action="dodge">Ausweichen</button></div><script defer src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js"></script><script defer src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js"></script><script type="module" src="./src/main.mjs"></script></body></html>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Medieval Underground</title>
+<meta name="claude:search" content="Ein realistisches 3D-Ritterspiel fürs Handy: zwei Kämpfer mit Schwertern im Duell in einem alten Burghof. Man sticht, schlägt, blockt und weicht aus. Stichwunden bluten sichtbar und verändern, wie sich ein Kämpfer bewegt. Schwertkampf, Duell, Mittelalter, Kampfspiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="./src/mobile/game.css">
+</head>
+<body>
+<canvas id="arena" aria-label="Burghof mit zwei Schwertkämpfern"></canvas>
+<div id="stand">
+  <div class="seite"><b id="nameA"></b><div class="leiste blut" aria-label="Blut"><i id="blutA"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftA"></i></div><small id="wundenA"></small></div>
+  <div class="seite rechts"><b id="nameB"></b><div class="leiste blut" aria-label="Blut"><i id="blutB"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftB"></i></div><small id="wundenB"></small></div>
+</div>
+<div id="steuerung">
+  <div id="links"><div id="stick"><i></i></div></div>
+  <div id="tasten"><button id="weg">Weg</button><button id="block">Block</button><button id="hieb">Hieb</button><button id="stich"><span>Hals</span>Stich<span>Bein</span></button></div>
+</div>
+<div id="laden"><h1>Medieval Underground</h1><div class="leiste"><i></i></div><span>Burghof wird geladen</span></div>
+<div id="menue" hidden>
+  <h1>Medieval Underground</h1>
+  <fieldset><legend>Du kämpfst als</legend>
+    <label><input type="radio" name="wer" value="0" checked><span><b>Ritter</b>Platte schützt. Langsamer.</span></label>
+    <label><input type="radio" name="wer" value="1"><span><b>Waffenknecht</b>Schnell. Jeder Stich sitzt.</span></label></fieldset>
+  <fieldset class="stufe"><legend>Gegner</legend>
+    <label><input type="radio" name="stufe" value="leicht" checked><span>Leicht</span></label><label><input type="radio" name="stufe" value="normal"><span>Normal</span></label><label><input type="radio" name="stufe" value="schwer"><span>Schwer</span></label></fieldset>
+  <button id="los">Kämpfen</button>
+  <p>Stich antippen: Rumpf. Hochwischen: Hals. Runterwischen: Bein.</p>
+  <button id="ton" aria-pressed="false">Ton an</button>
+</div>
+<div id="ende" hidden><h2></h2><p></p><button id="nochmal">Nochmal</button><button id="zurueck">Menü</button></div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js"></script>
+<script type="module" src="./src/main.mjs"></script>
+</body>
+</html>

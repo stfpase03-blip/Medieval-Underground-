@@ -98,5 +98,143 @@
       "license": "CC0",
       "status": "candidate"
     }
+  ],
+  "integrated": [
+    {
+      "id": "knight-plate",
+      "source": "https://vibeassets.io/a/lvj49vzlzd",
+      "files": [
+        "assets/models/knight.glb"
+      ],
+      "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert.",
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "man-at-arms",
+      "source": "https://vibeassets.io/a/bgvqztpyki",
+      "files": [
+        "assets/models/man-at-arms.glb"
+      ],
+      "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert.",
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "antique-estoc",
+      "source": "https://polyhaven.com/a/antique_estoc",
+      "files": [
+        "assets/models/sword.glb"
+      ],
+      "note": "Griff verlängert, Klinge gekürzt, Texturen 512",
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "wine-barrel",
+      "source": "https://polyhaven.com/a/wine_barrel_01",
+      "files": [
+        "assets/models/barrel.glb"
+      ],
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "castle-moat-hdri",
+      "source": "https://polyhaven.com/a/teutonic_castle_moat",
+      "files": [
+        "assets/arena/sky.jpg",
+        "assets/arena/sky.env"
+      ],
+      "note": "Moderne Tür und modernes Gebäude wegretuschiert",
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "dirt-floor",
+      "source": "https://polyhaven.com/a/dirt_floor",
+      "files": [
+        "assets/arena/dirt.jpg",
+        "assets/arena/dirt_n.jpg"
+      ],
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "sword-clashes",
+      "source": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "files": [
+        "assets/sound/clash*.mp3"
+      ],
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "swishes",
+      "source": "https://opengameart.org/content/swishes-sound-pack",
+      "files": [
+        "assets/sound/swish*.mp3"
+      ],
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "melee",
+      "source": "https://opengameart.org/content/3-melee-sounds",
+      "files": [
+        "assets/sound/stab.mp3"
+      ],
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    },
+    {
+      "id": "grunts",
+      "source": "https://opengameart.org/content/grunts-male-death-and-pain",
+      "files": [
+        "assets/sound/grunt*.mp3"
+      ],
+      "license": "CC0-1.0",
+      "status": "integrated",
+      "downloaded": true,
+      "integrated": true,
+      "verifiedDate": "2026-12-22"
+    }
+  ],
+  "research": [
+    {
+      "topic": "Wirkung von Stichwunden",
+      "source": "https://gwern.net/doc/history/2006-lurz-thedubiousquickkill.html"
+    },
+    {
+      "topic": "Schwertkampf gegen Rüstung",
+      "source": "https://thearma.org/essays/armoredlongsword.html"
+    }
   ]
 }
