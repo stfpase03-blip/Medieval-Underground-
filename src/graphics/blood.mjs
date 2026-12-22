@@ -1,19 +1,30 @@
 // Wunden: im Shader an der Ruhehaltung verankert. Schnitt = klaffende Linie, Stich = kurzer Schlitz, Kratzer = blanke Spur auf der Platte.
 import {add,mul,mad,norm,sub,len,cross} from '../duel/math.mjs';
 const MAX=12;
-export function addBloodPlugin(B,material,name){
+export function addBloodPlugin(B,material,name,maske=null){
   class Blood extends B.MaterialPluginBase{
-    constructor(m){super(m,name,220,{BLUT:true});for(const k of 'abcd')this['w'+k]=new Float32Array(MAX*4);this.n=0;this._enable(true);}
+    constructor(m){super(m,name,220,{BLUT:true,LOOK:false});this.lf=new Float32Array(28);for(const k of 'abcd')this['w'+k]=new Float32Array(MAX*4);this.n=0;this._enable(true);}
     getClassName(){return 'Blood';}
-    prepareDefines(d){d.BLUT=true;}
-    getUniforms(){return {ubo:[...'ABCD'].map(k=>({name:'blut'+k,size:4,arraySize:MAX,type:'vec4'})).concat({name:'blutN',size:1,type:'float'})};}
-    bindForSubMesh(u){for(const k of 'abcd')u.updateFloatArray('blut'+k.toUpperCase(),this['w'+k]);u.updateFloat('blutN',this.n);}
+    prepareDefines(d){d.BLUT=true;d.LOOK=!!maske;}
+    getSamplers(l){if(maske)l.push('teileS');}
+    isReadyForSubMesh(){return !maske||maske.isReady();}
+    getUniforms(){return {ubo:[...'ABCD'].map(k=>({name:'blut'+k,size:4,arraySize:MAX,type:'vec4'})).concat({name:'blutN',size:1,type:'float'},{name:'lookF',size:4,arraySize:7,type:'vec4'})};}
+    bindForSubMesh(u){for(const k of 'abcd')u.updateFloatArray('blut'+k.toUpperCase(),this['w'+k]);u.updateFloat('blutN',this.n);u.updateFloatArray('lookF',this.lf);if(maske)u.setTexture('teileS',maske);}
     getCustomCode(t){return t==='vertex'?{CUSTOM_VERTEX_DEFINITIONS:'varying vec3 vRuhe;',CUSTOM_VERTEX_UPDATE_POSITION:'vRuhe=position;'}:t!=='fragment'?null:{
-      CUSTOM_FRAGMENT_DEFINITIONS:`varying vec3 vRuhe;float gBlut=0.;float gLoch=0.;float gRitz=0.;
+      CUSTOM_FRAGMENT_DEFINITIONS:`
+#ifdef LOOK
+uniform sampler2D teileS;
+#endif
+varying vec3 vRuhe;float gBlut=0.;float gLoch=0.;float gRitz=0.;
         float bh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
         float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
       // A: Mitte + Fleck, B: Laufweite, Breite, Spaltbreite, Art (0 Stich, 1 Schnitt, 2 Kratzer), C: halbe Schnittlinie + Tiefe, D: Normale
-      CUSTOM_FRAGMENT_UPDATE_ALBEDO:`if(blutN>.5){float n1=bn(vRuhe*34.),n2=bn(vRuhe*120.),n3=bn(vRuhe*11.);float rand=0.;
+      CUSTOM_FRAGMENT_UPDATE_ALBEDO:`
+#ifdef LOOK
+        {vec2 lu=vAlbedoUV;vec3 m1=texture2D(teileS,vec2(lu.x,lu.y*.5)).rgb,m2=texture2D(teileS,vec2(lu.x,lu.y*.5+.5)).rgb,al=surfaceAlbedo;float hell=dot(al,vec3(.35,.45,.2)),g[7];g[1]=m1.r;g[2]=m1.g;g[3]=m1.b;g[4]=m2.r;g[5]=m2.g;g[6]=m2.b;float su=m1.r+m1.g+m1.b+m2.r+m2.g+m2.b;if(su>1.)for(int k=1;k<7;k++)g[k]/=su;g[0]=max(0.,1.-su);vec3 neu=vec3(0.);
+         for(int k=0;k<7;k++){vec4 q=lookF[k];vec3 f=q.a>0.?q.rgb*min(hell/q.a,2.3):q.a<0.?al*q.rgb:al;neu+=g[k]*f;}surfaceAlbedo=neu;}
+#endif
+        if(blutN>.5){float n1=bn(vRuhe*34.),n2=bn(vRuhe*120.),n3=bn(vRuhe*11.);float rand=0.;
         for(int i=0;i<${MAX};i++){if(float(i)>=blutN)break;vec4 a=blutA[i],b=blutB[i],c=blutC[i],e=blutD[i];vec3 d=vRuhe-a.xyz;if(dot(d,d)>.42)continue;
           d-=e.xyz*dot(d,e.xyz)*.72;float hl=length(c.xyz),q=hl>.001?clamp(dot(d,c.xyz)/(hl*hl),-1.,1.):0.;vec3 l=d-c.xyz*q;float dl=length(l);
           float offen=b.z*(1.-q*q*.85)*(hl>.001?1.:1.);
@@ -28,6 +39,8 @@ export function addBloodPlugin(B,material,name){
   }
   const p=new Blood(material);
   p.set=(i,{pos,soak=0,drip=0,width=0,hole=0,art=0,line=[0,0,0],n=[0,0,1]})=>{p.wa.set([...pos,soak],i*4);p.wb.set([drip,width,hole,art],i*4);p.wc.set([...line,0],i*4);p.wd.set([...n,0],i*4);p.n=Math.max(p.n,i+1);};
+  // Farbe eines Körperteils: farbe = linear RGB, basis = Helligkeit im Bild (negativ: Farbe nur einfärben), null = wie gemalt
+  p.farbe=(k,farbe,basis)=>{p.lf.set(farbe?[...farbe,basis]:[0,0,0,0],k*4);};
   p.clear=()=>{p.n=0;for(const k of 'abcd')p['w'+k].fill(0);};
   p.MAX=MAX;return p;
 }

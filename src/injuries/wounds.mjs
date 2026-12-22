@@ -13,17 +13,19 @@ export const ZONES=Object.freeze({
 export const isZone=q=>Object.hasOwn(ZONES,q);
 export const createBody=()=>({blood:100,shock:0,wounds:[],down:false,disarmed:false,cause:null});
 const sum=(b,...q)=>b.wounds.reduce((s,w)=>s+(q.includes(w.zone)?w.depth*(w.kind==='prellung'?.3:1):0),0);
-export function addWound(b,zone,kind,depth=1){
+export function addWound(b,zone,kind,depth=1,faktor=1){
   if(!isZone(zone))throw new RangeError('Unbekannte Zone: '+zone);
   if(!['stich','schnitt','prellung'].includes(kind))throw new RangeError('Unbekannte Art: '+kind);
   if(!Number.isFinite(depth)||depth<0||depth>1)throw new RangeError('Ungültige Tiefe');
   if(b.down||depth===0)return b;
-  const v=kind==='prellung'?[3,0,.55]:ZONES[zone][kind],blood=Math.max(0,b.blood-v[0]*depth*(zone==='kopf'&&kind==='stich'?1/Math.max(.5,depth):.82));
+  const v0=kind==='prellung'?[3,0,.55]:ZONES[zone][kind],v=[v0[0]*faktor,v0[1]*faktor,v0[2]],blood=Math.max(0,b.blood-v[0]*depth*(zone==='kopf'&&kind==='stich'?1/Math.max(.5,depth):.82));
   const n={...b,blood,shock:Math.min(1,b.shock+v[2]*depth),wounds:[...b.wounds,{zone,kind,depth,bleed:v[1]*depth,age:0}]};
   if(blood===0)return {...n,down:true,cause:zone};
   if(!b.disarmed&&effects(n).grip<.3)n.disarmed=true;
   return n;
 }
+// Verband zwischen zwei Wellen: Blut zurück, Wunden bluten nicht mehr und behindern weniger
+export const verbinden=(b,blut=35,rest=.45)=>b.down?b:{...b,blood:Math.min(100,b.blood+blut),wounds:b.wounds.map(w=>({...w,bleed:0,depth:w.depth*rest})).filter(w=>w.depth>.08)};
 export function tickBody(b,dt,effort=0){
   if(b.down)return b;let out=0;
   const wounds=b.wounds.map(w=>{out+=w.bleed*(1+effort*.6)*dt;return {...w,age:w.age+dt,bleed:w.zone==='hals'?w.bleed:w.bleed*Math.exp(-dt/15)};});

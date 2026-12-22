@@ -3,37 +3,46 @@
 <head>
 <meta charset="utf-8">
 <title>Medieval Underground</title>
-<meta name="claude:search" content="Ein buntes 3D-Ritterspiel fürs Handy: zwei Kämpfer mit Einhandschwertern im Duell auf einem mittelalterlichen Dorfplatz. Links ein Steuerkreuz, rechts Schlag und Block. Jede Körperstelle wird anders verletzt und verändert, wie der Kämpfer sich bewegt. Schwertkampf, Kampfspiel, Fighting Game, Mittelalter.">
+<meta name="claude:search" content="Ein buntes 3D-Ritterspiel fürs Handy mit Einhandschwertern auf einem mittelalterlichen Dorfplatz. Modi: Liga mit acht Gegnern, Training und Massaker gegen Wellen von Räubern. Eigener Charakter mit Rüstung, Helm, Umhang, Wappen und Schwert. Links ein Steuerkreuz, rechts Schlag und Block. Jede Körperstelle wird anders verletzt. Schwertkampf, Kampfspiel, Fighting Game, Mittelalter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Grenze+Gotisch:wght@700&family=Inter:wght@400;500;600;700&family=Permanent+Marker&display=swap">
 <link rel="stylesheet" href="./src/mobile/game.css">
+<link rel="stylesheet" href="./src/ui/menue.css">
 </head>
 <body>
-<canvas id="arena" aria-label="Dorfplatz mit zwei Schwertkämpfern"></canvas>
+<canvas id="arena" aria-label="Dorfplatz mit Schwertkämpfern"></canvas>
 <div id="schmerz"></div>
 <div id="stand">
-  <div class="seite"><svg class="koerper" id="koerperA" viewBox="4 0 40 65" aria-hidden="true"></svg><div><b id="nameA"></b><div class="leiste blut" aria-label="Blut"><i id="blutA"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftA"></i></div></div></div>
-  <div class="seite rechts"><div><b id="nameB"></b><div class="leiste blut" aria-label="Blut"><i id="blutB"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftB"></i></div></div><svg class="koerper" id="koerperB" viewBox="4 0 40 65" aria-hidden="true"></svg></div>
+  <div class="seite"><svg class="koerper" id="koerperA" viewBox="4 0 40 65" aria-hidden="true"></svg><div><div class="nz"><b id="nameA"></b><span class="punkte" id="punkteA"></span></div><div class="leiste blut" aria-label="Blut"><i id="blutA"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftA"></i></div></div></div>
+  <button id="pz" aria-label="Pause"></button>
+  <div class="seite rechts"><div><div class="nz"><b id="nameB"></b><span class="punkte" id="punkteB"></span></div><div class="leiste blut" aria-label="Blut"><i id="blutB"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftB"></i></div></div><svg class="koerper" id="koerperB" viewBox="4 0 40 65" aria-hidden="true"></svg></div>
+  <div id="welle"></div>
 </div>
-<div id="meldung" role="status"></div>
+<div id="meldung" role="status"></div><div id="msg" aria-live="polite"></div>
+<div id="trainer" hidden><span>Gegner</span><button data-t="steht" aria-pressed="true">Steht</button><button data-t="blockt" aria-pressed="false">Blockt</button><button data-t="kampf" aria-pressed="false">Kämpft</button><button data-t="heil">Heilen</button></div>
 <div id="steuerung">
   <div id="pad" aria-label="Steuerkreuz"><svg viewBox="0 0 150 150" aria-hidden="true"><path d="M75 9l9 12H66zM75 141l9-12H66zM9 75l12-9v18zM141 75l-12-9v18z"/></svg><i id="nub"></i></div>
   <button id="schlag">Schlag</button><button id="block">Block</button>
 </div>
-<div id="laden"><h1>Medieval Underground</h1><div class="leiste"><i></i></div><span>Dorfplatz wird geladen</span></div>
-<div id="menue" hidden>
-  <h1>Medieval Underground</h1>
-  <fieldset><legend>Du kämpfst als</legend>
-    <label><input type="radio" name="wer" value="0" checked><span><b>Ritter</b>Rüstung hält viel ab</span></label>
-    <label><input type="radio" name="wer" value="1"><span><b>Waffenknecht</b>Schneller, kaum Schutz</span></label></fieldset>
-  <fieldset class="stufe"><legend>Gegner</legend>
-    <label><input type="radio" name="stufe" value="leicht" checked><span>Leicht</span></label><label><input type="radio" name="stufe" value="normal"><span>Normal</span></label><label><input type="radio" name="stufe" value="schwer"><span>Schwer</span></label></fieldset>
-  <button id="los">Kämpfen</button>
-  <p>Schlag mehrmals drücken gibt eine Schlagfolge. Mit Steuerkreuz: vor Stich, zurück weiter Hieb, hoch Hals, runter Bein. Zweimal vor oder zurück: Sprung.</p>
-  <button id="ton" aria-pressed="false">Ton an</button>
+<div id="menu" hidden>
+  <header class="mtop"><div class="logo"><b>Medieval</b><span>Underground</span></div>
+    <div class="mico"><button class="ib" id="hw" aria-label="Steuerung"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/></svg></button><button class="ib" id="st" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/></svg></button></div></header>
+  <div class="grid">
+    <button class="tile big" id="go"><svg class="art" viewBox="0 0 300 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#0b0c0f"><circle cx="96" cy="66" r="18"/><path d="M84 50h24l4 12H80zM72 92c12-8 36-8 46 2l22 22 34-14 5 10-40 20-24-14-2 34 22 60 4 48h-20l-10-44-20-34-14 34-20 44H34l24-60 10-46z"/><path d="M172 104L262 58l4 6-90 48z"/><circle cx="214" cy="76" r="18"/><path d="M202 62h24l6-14-18 6-18-6zM240 100c-12-8-36-6-46 4l-16 26-30-22-7 8 34 32 26-14 2 32-18 58-6 38h20l14-38 14-32 16 30 14 40h20l-16-56-10-44z"/><path d="M146 112L78 44l5-5 69 67z"/></g></svg><div class="tt"><small>1 gegen 1 · Liga</small><b>Kampf starten</b><span id="lg"></span><em class="go">Los</em></div></button>
+    <button class="tile" id="mz"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#efe7d8"><path d="M96 8l8-6 0 74h-8zM86 74h28v7H86zM96 81h8v20h-8z" transform="rotate(38 100 60)"/><path d="M96 8l8-6 0 74h-8zM86 74h28v7H86zM96 81h8v20h-8z" transform="rotate(-38 100 60)"/></g></svg><div class="tt"><small>Wellen</small><b>Massaker</b><span id="mzs"></span></div></button>
+    <button class="tile" id="tr"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#efe7d8"><circle cx="130" cy="24" r="14"/><path d="M112 42h36l6 44h-48zM70 48h120v10H70zM126 86h8v34h-8z"/></g></svg><div class="tt"><small>Üben</small><b>Training</b><span>Ohne Blutverlust</span></div></button>
+    <button class="tile breit" id="kf"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="#efe7d8"><path d="M120 100V52c0-22 14-36 32-36s32 14 32 36v48l-26 10V66h22v-8h-56v8h22v44z"/><path d="M150 16c-6-14-26-16-38-6 14-2 24 2 30 10z"/></g></svg><div class="tt"><small>Dein Charakter</small><b>Gestalten</b><span id="kfs"></span></div></button>
+  </div>
+  <div class="mfoot"><button id="lr">Liga von vorn</button><button id="st2">Einstellungen</button></div>
 </div>
-<div id="ende" hidden><h2></h2><p></p><div><button id="nochmal">Nochmal</button><button id="zurueck">Menü</button></div></div>
+<div id="ed" hidden></div>
+<div id="help" hidden><div class="pin"><h2>Steuerung</h2>
+  <dl><dt>Schlag</dt><dd>Mehrmals tippen: Schlagfolge</dd><dt>Vor + Schlag</dt><dd>Stich</dd><dt>Zurück + Schlag</dt><dd>Weiter Hieb</dd><dt>Hoch + Schlag</dt><dd>Auf den Hals</dd><dt>Runter + Schlag</dt><dd>Aufs Bein</dd><dt>Block</dt><dd>Halten. Kurz vor dem Treffer: perfekte Abwehr</dd><dt>2× vor / zurück</dt><dd>Sprung</dd></dl>
+  <div class="row"><button class="btn m" id="hx">Zurück</button><button class="btn" id="st3">Einstellungen</button><button class="btn" id="hm" hidden>Menü</button></div></div></div>
+<div id="ende" hidden><h2></h2><p></p><div><button class="btn m" id="nochmal">Nochmal</button><button class="btn" id="zurueck">Menü</button></div></div>
+<div id="vs" hidden><div class="sd l"><small>Du</small><div class="vsn" id="vs1"></div></div><div class="vv">VS</div><div class="sd r"><small>Gegner</small><div class="vsn" id="vs2"></div></div><div class="md"><span id="vst"></span><b id="vsm"></b></div></div>
+<div id="boot"><div class="logo"><b>Medieval</b><span>Underground</span></div><div id="ld"><b></b></div><p id="tip">Tipp: Block erst kurz vor dem Treffer, dann sofort zurückschlagen.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js"></script>
 <script type="module" src="./src/main.mjs"></script>

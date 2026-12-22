@@ -1,6 +1,6 @@
 // Gegner: hält Abstand, schlägt Folgen, pariert, zielt auf Lücken und wird verletzt vorsichtig.
 export const LEVELS=Object.freeze({leicht:{react:.36,parry:.26,pause:1.6,punish:.3,folge:.3,perfekt:0},normal:{react:.24,parry:.48,pause:1.0,punish:.6,folge:.55,perfekt:.12},schwer:{react:.16,parry:.7,pause:.6,punish:.9,folge:.78,perfekt:.3}});
-export function createFencer(level='normal',rnd=Math.random){const L=LEVELS[level]??LEVELS.normal;
+export function createFencer(level='normal',rnd=Math.random){const L=typeof level==='object'?level:LEVELS[level]??LEVELS.normal;
   let wait=1.2,mode='druck',modeT=0,seen=null,plan=null,hold=0,late=0,last=null;
   return {think(dt,me,foe){const cmd={mz:0,guard:false};if(!me.alive||!foe.alive)return cmd;
     const d=Math.abs(foe.p[0]-me.p[0]),fx=me.fx,a=foe.act;wait-=dt;modeT-=dt;hold-=dt;

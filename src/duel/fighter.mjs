@@ -23,12 +23,12 @@ const GUARD={hilt:[-.25,1.04,.34],dir:[.12,.42,.9],pitch:.1,twist:-.16,crouch:.0
 const X=[1,0,0],Z=[0,0,1];
 const spring=()=>({x:[0,0,0],v:[0,0,0]});
 const spr=(s,k,c,dt)=>{for(let i=0;i<3;i++){s.v[i]+=(-k*s.x[i]-c*s.v[i])*dt;s.x[i]+=s.v[i]*dt;}};
-export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1}={}){
+export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenze=5.4}={}){
   const B=rig.bones,L=(a,b)=>len(sub(B[a].bindP,B[b].bindP));
   const dim={uaL:L('LeftArm','LeftForeArm'),faL:L('LeftForeArm','LeftHand'),uaR:L('RightArm','RightForeArm'),faR:L('RightForeArm','RightHand'),
     thL:L('LeftUpLeg','LeftLeg'),shL:L('LeftLeg','LeftFoot'),thR:L('RightUpLeg','RightLeg'),shR:L('RightLeg','RightFoot'),ankL:B.LeftFoot.bindP[1],ankR:B.RightFoot.bindP[1]};
   let sd=seed*7919;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-  const f={plate,rig,dim,rnd,p:[p[0],0,p[1]],yaw,vel:[0,0,0],push:[0,0,0],stam:100,body:createBody(),act:null,buf:null,guard:false,guardT:0,openT:0,stopT:0,
+  const f={plate,rig,dim,rnd,hart,grenze,lane:0,p:[p[0],0,p[1]],yaw,vel:[0,0,0],push:[0,0,0],stam:100,body:createBody(),act:null,buf:null,guard:false,guardT:0,openT:0,stopT:0,
     dizzy:0,knieT:0,knieS:null,twistX:0,twistV:0,clutch:null,clutchW:0,freeW:0,kneelW:0,cw:0,bw:0,gT:0,time:rnd()*9,ev:[],hasSword:true,dead:false,rag:null,won:false,gaveUp:false,dying:null,pose:null,
     cur:{hilt:GUARD.hilt.slice(),dir:norm(GUARD.dir),pitch:.1,twist:-.16,crouch:.08,hips:-.34,head:0},
     sp:{chest:spring(),head:spring(),hips:spring(),armL:spring(),armR:spring(),kneeL:spring(),kneeR:spring()},gait:0,breath:0,legs:{},
@@ -52,7 +52,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1}={}){
   f.daze=(dir,w)=>{f.shove(dir,w);f.stam=Math.max(0,f.stam-14);interrupt('benommen',.34+w*.16);f.openT=.6;};
   // ---------- Verletzung: je Körperstelle eigene Reaktion ----------
   f.wound=(zone,kind,depth,dir,swing)=>{
-    f.body=addWound(f.body,zone,kind,depth);
+    f.body=addWound(f.body,zone,kind,depth,f.hart);
     const e=f.fx,s=f.sp,k=.7+depth*.6,S=side(zone),q=part(zone),d2=kind==='schnitt'?norm(add(mul(dir,.45),mul(swing??dir,.9))):dir,w=S==='L'?-1:1;
     const P=(n,v,g)=>{s[n].v=add(s[n].v,mul(v,g));};f.openT=.8;
     if(q==='kopf'){P('head',d2,5.2*k);P('chest',d2,1.6*k);f.push=mad(f.push,d2,1.1*k);f.dizzy=1.6*depth+.5;}
@@ -101,7 +101,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1}={}){
     }else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([0,0,clamp(cmd.mz||0,-1,1)*(plate?1.75:2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
     f.vel=lerp(f.vel,v,damp(hart?28:9,dt));f.push=mul(f.push,Math.exp(-4.2*dt));
     if(!f.rag)f.p=mad(mad(f.p,f.vel,dt),f.push,dt);
-    f.p=[clamp(f.p[0],-5.4,5.4),0,f.rag?f.p[2]:f.p[2]*Math.exp(-3*dt)];
+    f.p=[clamp(f.p[0],-f.grenze,f.grenze),0,f.rag?f.p[2]:f.lane+(f.p[2]-f.lane)*Math.exp(-3*dt)];
     f.animate(dt,cmd,opp);};
   // ---------- Animation ----------
   const zielHaltung=(e,weak,opp)=>{const a=f.act,t=f.time,g={...GUARD};

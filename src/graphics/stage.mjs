@@ -43,7 +43,9 @@ export function createStage(B,canvas,base='./assets/'){
    const P=[],J=[],M=[],F=[],farben=[[.72,.05,.05],[.85,.5,.07],[.06,.2,.5],[.8,.75,.6]];for(const [x0,x1,y,z,hang] of [[-7,6.6,6,-8,1.35],[7,-6.6,5.6,11,1.2]]){const pt=u=>[x0+u*(x1-x0),y-Math.sin(u*Math.PI)*hang,z],seil=[];for(let i=0;i<=24;i++)seil.push(v3(pt(i/24)));const l=B.MeshBuilder.CreateTube('seil',{path:seil,radius:.018,tessellation:5},s);l.material=st;l.isPickable=false;for(let i=1;i<40;i+=2){const c=pt(i/40),k=P.length/3,f=farben[(i>>1)%4];P.push(c[0]-.17,c[1],c[2],c[0]+.17,c[1],c[2],c[0]+.03,c[1]-.48,c[2]+.07);J.push(k,k+2,k+1);for(let j=0;j<3;j++){M.push(0,.1,1);F.push(...f,1);}}}
    mesh('wimpel',{positions:P,indices:J,normals:M,colors:F},mat('wimpel',[1,1,1],.8),false);}
   let t=0;
+  const masken={};
   return {engine,scene:s,camera,sun,shadow,ground,
+    maske(n){return masken[n]??=(()=>{const x=new B.Texture(base+'models/'+n+'-teile.png',s,false,false);x.wrapU=x.wrapV=0;x.anisotropicFilteringLevel=4;return x;})();},
     async village(progress){const r=await B.SceneLoader.ImportMeshAsync('',base+'models/','village.glb',s,progress);for(const m of r.meshes){m.isPickable=false;m.receiveShadows=false;if(m.material){m.material.environmentIntensity=.8;}m.freezeWorldMatrix?.();}
       const inn=mat('innen',[.1,.055,.035],1);for(const [x,z,ry,w,d] of [[-9.6,-9.4,.38,3,4],[8.8,-10.6,-.42,3,4],[-1.6,-19,.1,3,3],[17,3,-Math.PI/2+.15,3,4],[-18,4,Math.PI/2-.2,3,3],[6,18,Math.PI+.2,3,4],[-7,17,Math.PI-.25,3,3]]){const q=B.MeshBuilder.CreateBox('innen',{width:w*2-.8,height:5.6,depth:d*2-.8},s);q.position.set(x,2.9,z);q.rotation.y=ry;q.material=inn;q.isPickable=false;}},
     frame(cx,cz,dt=0){t+=dt;dm.setFloat('zeit',t);sun.position.set(cx-sun.direction.x*13,-sun.direction.y*13,cz-sun.direction.z*13);}};
