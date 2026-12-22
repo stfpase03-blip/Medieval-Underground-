@@ -104,8 +104,7 @@
    "id": "knight-plate",
    "source": "https://vibeassets.io/a/lvj49vzlzd",
    "files": [
-    "assets/models/knight.glb",
-    "assets/models/knight-teile.png"
+    "assets/models/knight.glb"
    ],
    "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert. Farben neu gemalt, Netz vereinfacht.",
    "license": "CC0-1.0",
@@ -119,7 +118,7 @@
    "source": "https://vibeassets.io/a/bgvqztpyki",
    "files": [
     "assets/models/man-at-arms.glb",
-    "assets/models/man-at-arms-teile.png"
+    "assets/models/gesicht.png"
    ],
    "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert. Farben neu gemalt, Netz vereinfacht.",
    "license": "CC0-1.0",

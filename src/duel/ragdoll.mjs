@@ -2,20 +2,21 @@
 import {add,sub,mul,mad,dot,cross,len,norm,lerp,orth,mix} from './math.mjs';
 const R={hL:.11,hR:.11,sL:.12,sR:.12,head:.12,eL:.05,wL:.04,eR:.05,wR:.04,kL:.06,aL:.07,kR:.06,aR:.07};
 export function createRagdoll(j,vel,push,dt=1/60){
-  const p={},o={},n0={};for(const k in R){p[k]=j[k].slice();const v=vel?.[k]??[0,0,0];o[k]=mad(p[k],v,-dt);}
+  const p={},o={},n0={},ist=p;for(const k in R){p[k]=j[k].slice();const v=vel?.[k]??[0,0,0];o[k]=mad(p[k],v,-dt);}
   if(push)for(const k in push)if(o[k])o[k]=mad(o[k],push[k],-dt);
   const C=[];const c=(a,b,s=1)=>C.push([a,b,len(sub(p[a],p[b])),s]);
   for(const [a,b] of [['hL','hR'],['sL','sR'],['hL','sL'],['hR','sR'],['hL','sR'],['hR','sL'],['sL','head'],['sR','head'],['sL','eL'],['eL','wL'],['sR','eR'],['eR','wR'],['hL','kL'],['kL','aL'],['hR','kR'],['kR','aR']])c(a,b);
   const spine=len(sub(mul(add(p.sL,p.sR),.5),mul(add(p.hL,p.hR),.5)));
   const headDist=len(sub(p.head,mul(add(p.hL,p.hR),.5)));
   let t=0,ruhe=0;
-  const axes=()=>{const h=mul(add(p.hL,p.hR),.5),s=mul(add(p.sL,p.sR),.5),up=norm(sub(s,h)),left=norm(orth(add(sub(p.hL,p.hR),sub(p.sL,p.sR)),up));return {h,s,up,left,fwd:cross(left,up)};};
+  const axes=(p=ist)=>{const h=mul(add(p.hL,p.hR),.5),s=mul(add(p.sL,p.sR),.5),up=norm(sub(s,h)),left=norm(orth(add(sub(p.hL,p.hR),sub(p.sL,p.sR)),up));return {h,s,up,left,fwd:cross(left,up)};};
   return {p,get t(){return t;},
     speed(){let m=0;for(const k in p)m=Math.max(m,len(sub(p[k],o[k]))/dt);return m;},
     kick(k,v){o[k]=mad(o[k],v,-dt);},
     step(target,muscle){t+=dt;const alt={...p};
       for(const k in p){const v=sub(p[k],o[k]);o[k]=p[k];const g=p[k][1]<R[k]+.01?.72:.992;p[k]=[p[k][0]+v[0]*g,p[k][1]+v[1]*.995-9.81*dt*dt,p[k][2]+v[2]*g];
         if(target&&muscle>0)p[k]=lerp(p[k],target[k],muscle);}
+      if(t>.7)for(const [k,q] of [['aL','hL'],['aR','hR'],['kL','hL'],['kR','hR'],['wL','sL'],['wR','sR']])if(p[k][1]>.3){const d=sub(p[k],p[q]),l=Math.hypot(d[0],d[2])||1,z=q[1]==='L'?1:-1;p[k]=[p[k][0]+(d[0]/l+.3*z)*.006,p[k][1]-.004,p[k][2]+(d[2]/l+.5*z)*.006];}
       for(let i=0;i<9;i++){
         for(const [a,b,L,s] of C){const d=sub(p[b],p[a]),l=len(d)||1e-6,f=(l-L)/l*.5*s;p[a]=mad(p[a],d,f);p[b]=mad(p[b],d,-f);}
         const x=axes(),vor={...p};
@@ -41,5 +42,5 @@ export function createRagdoll(j,vel,push,dt=1/60){
       let am=0;for(const k in p)if(p[k][1]<R[k]+.03){am++;const d=sub(p[k],alt[k]),l=Math.hypot(d[0],d[2]),f=l<.006?0:(l-.005)/l*.9;p[k]=[alt[k][0]+d[0]*f,p[k][1],alt[k][2]+d[2]*f];o[k]=[mix(p[k][0],o[k][0],.5),o[k][1],mix(p[k][2],o[k][2],.5)];}
       // Korrekturen dürfen den Körper nicht wegschleudern: Tempo begrenzen, kaum Auftrieb
       for(const k in p){const d=sub(p[k],o[k]),h=Math.hypot(d[0],d[2]),m=3.2*dt,g=h>m?m/h:1;o[k]=[p[k][0]-d[0]*g,p[k][1]-Math.max(-7*dt,Math.min(.35*dt,d[1])),p[k][2]-d[2]*g];}
-      ruhe=t>1.1&&(am>3||(p.hL[1]+p.sL[1]+p.sR[1])/3<.42)?Math.min(1,ruhe+dt*.9):Math.max(0,ruhe-dt);if(ruhe>0)for(const k in p){p[k]=lerp(p[k],alt[k],ruhe);o[k]=lerp(o[k],p[k],ruhe);}}, axes};
+      ruhe=t>1.1&&(am>3||(p.hL[1]+p.sL[1]+p.sR[1])/3<.42)&&(t>4||Math.max(p.kL[1],p.kR[1],p.aL[1],p.aR[1],p.eL[1],p.eR[1])<.34)?Math.min(1,ruhe+dt*.9):Math.max(0,ruhe-dt);if(ruhe>0)for(const k in p){p[k]=lerp(p[k],alt[k],ruhe);o[k]=lerp(o[k],p[k],ruhe);}}, axes};
 }

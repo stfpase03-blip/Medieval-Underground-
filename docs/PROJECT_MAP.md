@@ -38,6 +38,6 @@ tests/wounds.test.mjs, tests/duel-simulation.test.mjs: Regeln und simulierte Kä
 tools/toene-packen.mjs: packt alle Töne in assets/sound/toene.json (nach jeder Tonänderung ausführen).
 src/spiel/einst.mjs: Einstellungen und Speichern. src/spiel/helden.mjs: Charaktere, Liga-Gegner, Räuber, Schwierigkeit.
 src/ui/menue.mjs und menue.css: Menü, Einstellungen, Charakter-Editor.
-src/graphics/zubehoer.mjs: Helme, Zier, Schultern, Klingen, Wappen. src/graphics/teile.mjs und assets/models/*-teile.png: Farbbereiche der Figuren.
+src/graphics/zubehoer.mjs: Helme, Klingen, Hände. src/graphics/teile.mjs: Farbteile; assets/models/gesicht.png: Gesicht (Helligkeit, Bart, Bereich).
 src/duel/duel.mjs: createMatch (Duell), createHorde (Massaker), createSchau (Menü).
 tests/modi.test.mjs: Liga, Charakter, Massaker.

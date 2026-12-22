@@ -18,3 +18,7 @@ Hauptmenü, Einstellungen, VS-Karte und Editor im Stil von Fighting Underground 
 
 ## 0.8.1
 Fehler behoben: Beim Start eines Kampfes stürzte die Bildschleife ab (Anzeige rechnete mit zwei Kämpfern, bevor sie da waren). Hände neu: Faust um den Griff, lockere linke Hand (handBauen in zubehoer.mjs), Hände des Modells eingezogen. Oberfläche für flache Bilder angepasst. Prüfung ab jetzt immer auch mit laufender Bildschleife.
+
+## 0.9 – Flüssig, klar, Wunden im Mittelpunkt
+Rangfolge des Besitzers: flüssig, clean wie eine Serie, realistische Wunden, packende Kämpfe. Kein Schmuck (Hörner, Umhang, Wappen usw. entfernt). Genau ein eigener Kämpfer (localStorage mu-held): Rüstung, Helm (jeder auf jede Rüstung), Farben, Körper, Schwert. Liga und Massaker mit zufälligen, stimmig gekleideten Gruppen (GRUPPEN in helden.mjs).
+Technik: Farben der Figuren werden im Shader aus der Ruhelage berechnet (kein Farbbild, keine Nähte), Dorf/Bäume/Gras unbeleuchtet mit fest eingerechnetem Licht (backen in stage.mjs), Bild in voller Auflösung (senkt nur, wenn es messbar hilft), Zeitschritte ohne Rest (createTakt), Tempo 1,28 mit Einstellung, Zeitlupe nur beim letzten Treffer und perfekter Abwehr. Zeichenaufwand in Software-Grafik 2539 -> 889 ms, Rechnen 2,6 -> 0,3 ms je Bild.

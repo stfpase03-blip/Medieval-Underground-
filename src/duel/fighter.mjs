@@ -70,7 +70,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
   f.surrender=()=>{f.gaveUp=true;f.act=null;f.guard=false;f.dying={t:0,kneel:Infinity,dir:fwd(),zone:'hand',ergibt:true};f.ev.push({type:'ergibt'});};
   f.collapse=(dir,zone)=>{if(f.dying&&!f.dying.ergibt)return;const quick=zone==='kopf';f.dying={t:f.dying?1:0,kneel:quick?0:.95,dir:dir??mul(fwd(),rnd()<.6?1:-1),zone};f.act=null;f.guard=false;f.ev.push({type:'sterben',quick});};
   // ---------- Schritt der Simulation ----------
-  f.update=(dt,cmd,opp)=>{
+  f.update=(dt,cmd,opp)=>{f.dtz=dt;
     f.time+=dt;f.ev.length=0;const e=f.fx,frei=!(f.stopT>0);
     const before=f.body.down;f.body=tickBody(f.body,dt,f.act?.angriff?1:len(f.vel)>.4?.5:0);if(f.body.down&&!before)f.collapse(null,'blut');
     for(const n of ['openT','stopT','dizzy','knieT'])f[n]=Math.max(0,f[n]-dt);
@@ -85,7 +85,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
       if(a.clip){const m=a.m;
         a.trav??=clamp((d-1.28)/Math.max(.35,m.weg),m.weg<.1?0:.12,m.weg>2?.75:1.25)*(.55+.45*e.speed);a.extra??=m.weg<.1?clamp(d-1.32,0,.7)*e.speed:0;
         const K=a.rec??m.clip,E=a.rec?clipLen(K):m.end??clipLen(K),u0=a.u,vor=a.u<m.hit[0];
-        if(frei)a.u=Math.min(E,a.u+dt*(a.rec?1.08:(vor?.66:1)/(vor||a.phase==='stoss'?a.sp:1)));
+        if(frei)a.u=Math.min(E,a.u+dt*(a.rec?1.08:(vor?.8:1.06)/(vor||a.phase==='stoss'?a.sp:1)));
         f.p=mad(f.p,fwd(),(clipAt(K,a.u).rz-clipAt(K,u0).rz)*(a.rec?.8:a.trav)+(a.rec||u0>=m.hit[1]?0:a.extra*(a.u-u0)/m.hit[1]));
         if(!a.rec){const ph=a.phase;a.phase=a.u<m.hit[0]?'aus':a.u<=m.hit[1]?'stoss':'zurueck';if(a.phase==='stoss'&&ph==='aus')f.ev.push({type:'schwung',heavy:!!m.heavy});
           if(a.phase==='zurueck'){f.openT=Math.max(f.openT,.06);if(f.buf&&m.next&&a.u>=m.ket)f.start(f.buf.kind==='weiter'?m.next:f.buf.kind,f.buf.aim,true);}
@@ -98,7 +98,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
         if(f.act===a&&a.t>sE+ST.h+ST.r*a.sp)f.act=null;
       }else if(a.k==='weg'){hart=true;v=mul(a.d,4.6*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
       else if(a.t>a.dur)f.act=null;
-    }else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([0,0,clamp(cmd.mz||0,-1,1)*(plate?1.75:2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
+    }else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([0,0,clamp(cmd.mz||0,-1,1)*(plate?1.95:2.2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
     f.vel=lerp(f.vel,v,damp(hart?28:9,dt));f.push=mul(f.push,Math.exp(-4.2*dt));
     if(!f.rag)f.p=mad(mad(f.p,f.vel,dt),f.push,dt);
     f.p=[clamp(f.p[0],-f.grenze,f.grenze),0,f.rag?f.p[2]:f.lane+(f.p[2]-f.lane)*Math.exp(-3*dt)];
@@ -238,10 +238,12 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     P.top=add(pos.Head,qrot(qmul(W.Head,qinv(B.Head.bindQ)),[0,.13,.01]));
     f.prevJ=f.j;f.j={hL:torso.hipL,hR:torso.hipR,sL:torso.shL,sR:torso.shR,head:P.top,eL:P.armL.mid,wL:P.armL.end,eR:P.armR.mid,wR:P.armR.end,kL:P.legL.mid,aL:P.legL.end,kR:P.legR.mid,aR:P.legR.end};f.pose=P;};
   // ---------- Fallen ----------
-  f.startFall=()=>{if(f.rag)return;f.dropSword();const v={};for(const k in f.j){const u=f.prevJ?mul(sub(f.j[k],f.prevJ[k]),60):[0,0,0],l=len(u);v[k]=l>1.6?mul(u,1.6/l):u;}
+  f.startFall=()=>{if(f.rag)return;f.dropSword();const v={};for(const k in f.j){const u=f.prevJ?mul(sub(f.j[k],f.prevJ[k]),1/(f.dtz||1/60)):[0,0,0],l=len(u);v[k]=l>1.6?mul(u,1.6/l):u;}
     const d=f.dying.dir,q=f.dying.zone==='kopf',w=q?.75:1,seite=mul(left(),(rnd()-.5)*1.1),dd=q?d:add(mul(d,.4),mul(fwd(),.75));
     f.rag=createRagdoll(f.j,v,{head:add(mul(dd,w),seite),sL:add(mul(dd,w*.8),seite),sR:add(mul(dd,w*.8),seite)});f.falls=0;f.j0={...f.j};};
-  f.fall=dt=>{const r=f.rag,m=Math.max(0,.0125*(1-r.t/.7));r.step(m>0?f.j0:null,m);const p=r.p,x=r.axes();
+  // Der Sturz rechnet in festen Schritten und wird dazwischen weich überblendet
+  f.fall=dt=>{const r=f.rag;f.ragZ=(f.ragZ??0)+dt;f.ragA??={...r.p};while(f.ragZ>=1/60){f.ragZ-=1/60;f.ragA={...r.p};const m=Math.max(0,.0125*(1-r.t/.7));r.step(m>0?f.j0:null,m);}
+    const p={},u=f.ragZ*60;for(const k in r.p)p[k]=lerp(f.ragA[k],r.p[k],u);const x=r.axes(p);
     if(!f.falls&&Math.min(p.sL[1],p.sR[1])<.24){f.falls=1;f.ev.push({type:'aufschlag',at:x.s});}
     if(f.falls&&!f.dead&&(r.speed()<.12||r.t>4))f.dead=true;
     const hl=norm(orth(sub(p.hL,p.hR),x.up)),cl=norm(orth(sub(p.sL,p.sR),x.up)),hipsD=qbasis(hl,x.up,cross(hl,x.up)),chestD=qbasis(cl,x.up,cross(cl,x.up));
