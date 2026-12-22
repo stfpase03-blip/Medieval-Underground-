@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createBody,addWound,tickBody,effects,resolveHit,ZONES} from '../src/injuries/wounds.mjs';import {bladeContact} from '../src/duel/duel.mjs';import {readMove} from '../src/mobile/duel-controls.mjs';
+const W=(...l)=>l.reduce((b,[z,k,d=1])=>addWound(b,z,k,d),createBody());
+test('Stich in Brust oder Bauch tötet nicht sofort, blutet aber weiter',()=>{for(const z of ['brust','bauch']){let b=W([z,'stich']);assert.equal(b.down,false);const v=b.blood;b=tickBody(b,1);assert.ok(b.blood<v);}});
+test('Kopf: Stich beendet den Kampf, Schnitt nicht',()=>{assert.equal(W(['kopf','stich']).down,true);const b=W(['kopf','schnitt']);assert.equal(b.down,false);assert.ok(effects(b).head>0);});
+test('Halswunde führt nach wenigen Sekunden zum Zusammenbruch',()=>{let b=W(['hals','schnitt']),t=0;while(!b.down&&t<60){b=tickBody(b,.1);t+=.1;}assert.ok(t>3&&t<15,String(t));assert.equal(b.cause,'hals');});
+test('Bein: langsamer; beide Beine: auf die Knie',()=>{assert.ok(effects(W(['schenkelL','schnitt'])).speed<.8);assert.equal(effects(W(['schenkelL','stich'],['wadeR','stich'],['wadeR','stich'])).kneel,true);});
+test('Linker Arm hängt, Schwertarm verliert irgendwann das Schwert',()=>{assert.ok(effects(W(['oberarmL','stich'])).armL>=.5);assert.equal(W(['unterarmR','schnitt']).disarmed,false);assert.equal(W(['unterarmR','schnitt'],['unterarmR','schnitt']).disarmed,true);});
+test('Lungenstich raubt Atem',()=>{assert.ok(effects(W(['brust','stich'])).breath<.75);});
+test('Prellung blutet nicht',()=>{const b=W(['brust','prellung']);assert.equal(b.wounds[0].bleed,0);});
+test('Platte hält Schnitte meist ab, offene Lücken nicht',()=>{const r=(o,k,q)=>resolveHit({plate:true,zone:'hals',kind:k,depth:.8,open:o,roll:q}).kind;assert.equal(r(false,'schnitt',.6),'platte');assert.equal(r(true,'stich',.6),'stich');assert.equal(resolveHit({plate:false,zone:'brust',kind:'schnitt',depth:.8,open:false,roll:.99}).kind,'schnitt');});
+test('Falsche Angaben werden abgelehnt',()=>{assert.throws(()=>addWound(createBody(),'ohr','stich',1),RangeError);assert.throws(()=>addWound(createBody(),'brust','biss',1),RangeError);assert.throws(()=>addWound(createBody(),'brust','stich',NaN),RangeError);});
+test('Jede Körperstelle hat eigene Werte',()=>{assert.equal(Object.keys(ZONES).length,14);});
+test('Steuerkreuz bestimmt den Angriff',()=>{assert.deepEqual(readMove(1,0),['stich','rumpf']);assert.deepEqual(readMove(-1,0),['sturm','rumpf']);assert.deepEqual(readMove(0,1),['schlag2','hals']);assert.deepEqual(readMove(0,-1),['schlag1','bein']);assert.deepEqual(readMove(0,0),['schlag1','rumpf']);});
+test('Klinge meldet den ersten berührten Körperteil',()=>{const c=[['bauch','Hips',[0,1,.9],[0,1,.9],.14],['oberarmL','LeftArm',[0,1,.6],[0,1,.6],.05]];assert.equal(bladeContact(c,[0,1,0],[0,0,1]).zone,'oberarmL');assert.equal(bladeContact(c,[0,1,0],[0,1,0]),null);});

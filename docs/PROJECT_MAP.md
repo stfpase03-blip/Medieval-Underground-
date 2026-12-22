@@ -28,8 +28,11 @@ src/mobile/bind-controls.mjs: Pointer-Events und Eingabereset.
 ## Duell (ab 0.6, das läuft im Spiel)
 src/main.mjs: Ablauf, Kamera, Zeitlupe, Ereignisse.
 src/duel/fighter.mjs: Zustand und Ganzkörper-Animation eines Kämpfers. src/duel/ragdoll.mjs: Sturz. src/duel/duel.mjs: Treffer, Parade, Rüstung, Sieg. src/duel/math.mjs: Rechenhelfer.
-src/injuries/stab-wounds.mjs: Regeln der Stichwunden (reine Logik).
+src/duel/clips.mjs: Schwertbewegungen (erzeugte Daten).
+src/injuries/wounds.mjs: Wunden je Trefferzone und ihre Folgen (reine Logik).
 src/ai/fencer.mjs: Gegner mit drei Stufen.
-src/graphics/stage.mjs: Burghof, Licht, Schatten. figure.mjs: Modell, Schwert, Wundstellen. blood.mjs: Blut am Körper, Tropfen, Flecken.
+src/graphics/stage.mjs: Dorfplatz, Licht, Schatten. figure.mjs: Modell, Schwert, Umhang, Wundstellen. blood.mjs: Blut am Körper, Tropfen, Flecken.
 src/audio/sound.mjs: Töne. src/mobile/duel-controls.mjs: Touch und Tastatur.
-tests/stab-wounds.test.mjs, tests/duel-simulation.test.mjs: Regeln und 30 simulierte Kämpfe.
+tests/wounds.test.mjs, tests/duel-simulation.test.mjs: Regeln und simulierte Kämpfe.
+
+tools/toene-packen.mjs: packt alle Töne in assets/sound/toene.json (nach jeder Tonänderung ausführen).

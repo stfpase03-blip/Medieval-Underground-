@@ -1,240 +1,348 @@
 {
-  "policy": "Only zero-cost assets; prefer CC0; verify downloaded files and license; no paid tiers.",
-  "assets": [
-    {
-      "id": "knight",
-      "source": "https://quaternius.com/packs/knightcharacter.html",
-      "license": "CC0-1.0",
-      "formats": [
-        "FBX",
-        "OBJ",
-        "Blend"
-      ],
-      "status": "publisher-license-verified",
-      "note": "Animated knight; convert to glTF",
-      "downloaded": false,
-      "integrated": false,
-      "verifiedDate": "2026-12-21"
-    },
-    {
-      "id": "castle",
-      "source": "https://kenney-assets.itch.io/castle-kit",
-      "license": "CC0-1.0",
-      "formats": [
-        "glTF"
-      ],
-      "status": "publisher-license-verified",
-      "downloaded": false,
-      "integrated": false,
-      "verifiedDate": "2026-12-21"
-    },
-    {
-      "id": "village",
-      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
-      "license": "CC0-1.0",
-      "formats": [
-        "glTF"
-      ],
-      "status": "candidate",
-      "note": "Free standard edition only"
-    }
-  ],
-  "engine": {
-    "version": "7.54.3",
-    "license": "Apache-2.0",
-    "source": "https://cdnjs.com/libraries/babylonjs/7.54.3",
-    "status": "version-and-license-verified"
+ "policy": "Only zero-cost assets; prefer CC0; verify downloaded files and license; no paid tiers.",
+ "assets": [
+  {
+   "id": "knight",
+   "source": "https://quaternius.com/packs/knightcharacter.html",
+   "license": "CC0-1.0",
+   "formats": [
+    "FBX",
+    "OBJ",
+    "Blend"
+   ],
+   "status": "publisher-license-verified",
+   "note": "Animated knight; convert to glTF",
+   "downloaded": false,
+   "integrated": false,
+   "verifiedDate": "2026-12-21"
   },
-  "visualCandidates": [
-    {
-      "name": "Realistic medieval knight in Gothic plate armour, rigged",
-      "sizeMB": 7.9,
-      "source": "https://vibeassets.io/",
-      "licenseClaim": "CC0",
-      "status": "candidate; individual file and license not verified",
-      "integrated": false
-    },
-    {
-      "name": "Medieval guard captain, rigged + 10 animations",
-      "sizeMB": 3.8,
-      "source": "https://vibeassets.io/a/9h7odik5fl",
-      "licenseClaim": "CC0",
-      "status": "publisher CC0 claim verified; file not inspected; test character only",
-      "integrated": false,
-      "download": "https://vibeassets.io/download/9h7odik5fl",
-      "note": "10 clips mostly gestures; no sword combat or locomotion clips; 24 joints, 1024 JPEG textures"
-    },
-    {
-      "name": "Medieval man-at-arms in gambeson and mail coif, rigged",
-      "sizeMB": 7.3,
-      "source": "https://vibeassets.io/",
-      "licenseClaim": "CC0",
-      "status": "candidate; individual file and license not verified",
-      "integrated": false
-    }
-  ],
-  "animationCandidates": [
-    {
-      "source": "https://quaternius.com/packs/universalanimationlibrary.html",
-      "license": "CC0",
-      "scope": "free tier only",
-      "status": "publisher verified; files not imported"
-    },
-    {
-      "source": "https://quaternius.com/packs/universalanimationlibrary2.html",
-      "license": "CC0",
-      "scope": "free tier only",
-      "status": "publisher verified; files not imported"
-    },
-    {
-      "source": "https://kinemiq.app/animations/sword-slash/",
-      "role": "attack",
-      "license": "CC0",
-      "status": "candidate"
-    },
-    {
-      "source": "https://kinemiq.app/animations/block-with-the-sword/",
-      "role": "block",
-      "license": "CC0",
-      "status": "candidate"
-    }
-  ],
-  "integrated": [
-    {
-      "id": "knight-plate",
-      "source": "https://vibeassets.io/a/lvj49vzlzd",
-      "files": [
-        "assets/models/knight.glb"
-      ],
-      "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert.",
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "man-at-arms",
-      "source": "https://vibeassets.io/a/bgvqztpyki",
-      "files": [
-        "assets/models/man-at-arms.glb"
-      ],
-      "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert.",
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "antique-estoc",
-      "source": "https://polyhaven.com/a/antique_estoc",
-      "files": [
-        "assets/models/sword.glb"
-      ],
-      "note": "Griff verlängert, Klinge gekürzt, Texturen 512",
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "wine-barrel",
-      "source": "https://polyhaven.com/a/wine_barrel_01",
-      "files": [
-        "assets/models/barrel.glb"
-      ],
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "castle-moat-hdri",
-      "source": "https://polyhaven.com/a/teutonic_castle_moat",
-      "files": [
-        "assets/arena/sky.jpg",
-        "assets/arena/light.hdr"
-      ],
-      "note": "Moderne Tür und modernes Gebäude wegretuschiert",
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "dirt-floor",
-      "source": "https://polyhaven.com/a/dirt_floor",
-      "files": [
-        "assets/arena/dirt.jpg",
-        "assets/arena/dirt_n.jpg"
-      ],
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "sword-clashes",
-      "source": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
-      "files": [
-        "assets/sound/clash*.mp3"
-      ],
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "swishes",
-      "source": "https://opengameart.org/content/swishes-sound-pack",
-      "files": [
-        "assets/sound/swish*.mp3"
-      ],
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "melee",
-      "source": "https://opengameart.org/content/3-melee-sounds",
-      "files": [
-        "assets/sound/stab.mp3"
-      ],
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    },
-    {
-      "id": "grunts",
-      "source": "https://opengameart.org/content/grunts-male-death-and-pain",
-      "files": [
-        "assets/sound/grunt*.mp3"
-      ],
-      "license": "CC0-1.0",
-      "status": "integrated",
-      "downloaded": true,
-      "integrated": true,
-      "verifiedDate": "2026-12-22"
-    }
-  ],
-  "research": [
-    {
-      "topic": "Wirkung von Stichwunden",
-      "source": "https://gwern.net/doc/history/2006-lurz-thedubiousquickkill.html"
-    },
-    {
-      "topic": "Schwertkampf gegen Rüstung",
-      "source": "https://thearma.org/essays/armoredlongsword.html"
-    }
-  ]
+  {
+   "id": "castle",
+   "source": "https://kenney-assets.itch.io/castle-kit",
+   "license": "CC0-1.0",
+   "formats": [
+    "glTF"
+   ],
+   "status": "publisher-license-verified",
+   "downloaded": false,
+   "integrated": false,
+   "verifiedDate": "2026-12-21"
+  },
+  {
+   "id": "village",
+   "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0",
+   "license": "CC0-1.0",
+   "formats": [
+    "glTF"
+   ],
+   "status": "candidate",
+   "note": "Free standard edition only"
+  }
+ ],
+ "engine": {
+  "version": "7.54.3",
+  "license": "Apache-2.0",
+  "source": "https://cdnjs.com/libraries/babylonjs/7.54.3",
+  "status": "version-and-license-verified"
+ },
+ "visualCandidates": [
+  {
+   "name": "Realistic medieval knight in Gothic plate armour, rigged",
+   "sizeMB": 7.9,
+   "source": "https://vibeassets.io/",
+   "licenseClaim": "CC0",
+   "status": "candidate; individual file and license not verified",
+   "integrated": false
+  },
+  {
+   "name": "Medieval guard captain, rigged + 10 animations",
+   "sizeMB": 3.8,
+   "source": "https://vibeassets.io/a/9h7odik5fl",
+   "licenseClaim": "CC0",
+   "status": "publisher CC0 claim verified; file not inspected; test character only",
+   "integrated": false,
+   "download": "https://vibeassets.io/download/9h7odik5fl",
+   "note": "10 clips mostly gestures; no sword combat or locomotion clips; 24 joints, 1024 JPEG textures"
+  },
+  {
+   "name": "Medieval man-at-arms in gambeson and mail coif, rigged",
+   "sizeMB": 7.3,
+   "source": "https://vibeassets.io/",
+   "licenseClaim": "CC0",
+   "status": "candidate; individual file and license not verified",
+   "integrated": false
+  }
+ ],
+ "animationCandidates": [
+  {
+   "source": "https://quaternius.com/packs/universalanimationlibrary.html",
+   "license": "CC0",
+   "scope": "free tier only",
+   "status": "publisher verified; files not imported"
+  },
+  {
+   "source": "https://quaternius.com/packs/universalanimationlibrary2.html",
+   "license": "CC0",
+   "scope": "free tier only",
+   "status": "publisher verified; files not imported"
+  },
+  {
+   "source": "https://kinemiq.app/animations/sword-slash/",
+   "role": "attack",
+   "license": "CC0",
+   "status": "candidate"
+  },
+  {
+   "source": "https://kinemiq.app/animations/block-with-the-sword/",
+   "role": "block",
+   "license": "CC0",
+   "status": "candidate"
+  }
+ ],
+ "integrated": [
+  {
+   "id": "knight-plate",
+   "source": "https://vibeassets.io/a/lvj49vzlzd",
+   "files": [
+    "assets/models/knight.glb"
+   ],
+   "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert. Farben neu gemalt, Netz vereinfacht.",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "man-at-arms",
+   "source": "https://vibeassets.io/a/bgvqztpyki",
+   "files": [
+    "assets/models/man-at-arms.glb"
+   ],
+   "note": "CC0 laut Anbieterseite; anonym hochgeladen, mit KI (Meshy 7.1) erzeugt. Tangenten entfernt, Daten verkleinert. Farben neu gemalt, Netz vereinfacht.",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "castle-moat-hdri",
+   "source": "https://polyhaven.com/a/teutonic_castle_moat",
+   "files": [
+    "assets/arena/light.hdr"
+   ],
+   "note": "Nur als Lichtquelle, nicht sichtbar",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "medieval-village",
+   "source": "https://github.com/J-Ponzo/gltf-medieval-village-megakit",
+   "files": [
+    "assets/models/village.glb"
+   ],
+   "note": "Quaternius Medieval Village MegaKit; Dorfplatz daraus zusammengesetzt, umgefärbt",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "universal-animation-library-2",
+   "source": "https://opengameart.org/content/universal-animation-library-2",
+   "files": [
+    "src/duel/clips.mjs"
+   ],
+   "note": "Quaternius; Schwertbewegungen in eigenes Format umgerechnet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-fantasy-weapons-and-apparel-sfx-library",
+   "source": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-medieval-sound-effects-weapon-impacts",
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-rpg-sound-pack",
+   "source": "https://opengameart.org/content/rpg-sound-pack",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-male-gruntyelling-sounds",
+   "source": "https://opengameart.org/content/male-gruntyelling-sounds",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-grunts-male-death-and-pain",
+   "source": "https://opengameart.org/content/grunts-male-death-and-pain",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-footsteps-leather-cloth-armor",
+   "source": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-fantozzis-footsteps-grasssand-stone",
+   "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-8-wet-squish-slurp-impacts",
+   "source": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-2-wooden-squish-splatter-sequences",
+   "source": "https://opengameart.org/content/2-wooden-squish-splatter-sequences",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-ripping-into-meat",
+   "source": "https://opengameart.org/content/ripping-into-meat",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-202-more-sound-effects",
+   "source": "https://opengameart.org/content/202-more-sound-effects",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-park-ambiences",
+   "source": "https://opengameart.org/content/park-ambiences",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "Rohmaterial, geschichtet und bearbeitet",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ton-free-sfx-library",
+   "source": "https://github.com/Robj1925/free-sfx-library",
+   "files": [
+    "assets/sound/*.mp3"
+   ],
+   "note": "u. a. Kenney Impact Sounds, sfx-kit, lavender-cc0-sounds; Rohmaterial",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-22"
+  }
+ ],
+ "research": [
+  {
+   "topic": "Wirkung von Stichwunden",
+   "source": "https://gwern.net/doc/history/2006-lurz-thedubiousquickkill.html"
+  },
+  {
+   "topic": "Schwertkampf gegen Rüstung",
+   "source": "https://thearma.org/essays/armoredlongsword.html"
+  }
+ ]
 }

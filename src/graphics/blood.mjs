@@ -1,36 +1,40 @@
-// Blut: wächst als Fleck am Körper (im Shader, haftet an der Ruhehaltung), Tropfen fliegen, Lachen am Boden.
-import {add,mul,mad,norm,sub,len,qbasis,cross,orth} from '../duel/math.mjs';
-const MAX=10;
+// Wunden: im Shader an der Ruhehaltung verankert. Schnitt = klaffende Linie, Stich = kurzer Schlitz, Kratzer = blanke Spur auf der Platte.
+import {add,mul,mad,norm,sub,len,cross} from '../duel/math.mjs';
+const MAX=12;
 export function addBloodPlugin(B,material,name){
   class Blood extends B.MaterialPluginBase{
-    constructor(m){super(m,name,220,{BLUT:true});this.a=new Float32Array(MAX*4);this.b=new Float32Array(MAX*4);this.n=0;this._enable(true);}
+    constructor(m){super(m,name,220,{BLUT:true});for(const k of 'abcd')this['w'+k]=new Float32Array(MAX*4);this.n=0;this._enable(true);}
     getClassName(){return 'Blood';}
     prepareDefines(d){d.BLUT=true;}
-    getUniforms(){return {ubo:[{name:'blutA',size:4,arraySize:MAX,type:'vec4'},{name:'blutB',size:4,arraySize:MAX,type:'vec4'},{name:'blutN',size:1,type:'float'}]};}
-    bindForSubMesh(u){u.updateFloatArray('blutA',this.a);u.updateFloatArray('blutB',this.b);u.updateFloat('blutN',this.n);}
+    getUniforms(){return {ubo:[...'ABCD'].map(k=>({name:'blut'+k,size:4,arraySize:MAX,type:'vec4'})).concat({name:'blutN',size:1,type:'float'})};}
+    bindForSubMesh(u){for(const k of 'abcd')u.updateFloatArray('blut'+k.toUpperCase(),this['w'+k]);u.updateFloat('blutN',this.n);}
     getCustomCode(t){return t==='vertex'?{CUSTOM_VERTEX_DEFINITIONS:'varying vec3 vRuhe;',CUSTOM_VERTEX_UPDATE_POSITION:'vRuhe=position;'}:t!=='fragment'?null:{
-      CUSTOM_FRAGMENT_DEFINITIONS:`varying vec3 vRuhe;float gBlut=0.;float gLoch=0.;
+      CUSTOM_FRAGMENT_DEFINITIONS:`varying vec3 vRuhe;float gBlut=0.;float gLoch=0.;float gRitz=0.;
         float bh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
         float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
-      CUSTOM_FRAGMENT_UPDATE_ALBEDO:`if(blutN>.5){float n1=bn(vRuhe*34.),n2=bn(vRuhe*120.),n3=bn(vRuhe*11.);
-        for(int i=0;i<${MAX};i++){if(float(i)>=blutN)break;vec4 a=blutA[i],b=blutB[i];vec3 d=vRuhe-a.xyz;
-          float r=a.w,dd=length(d*vec3(1.,d.y<0.?.72:1.15,1.))+(n1-.5)*r*.55+(n2-.5)*.012;float soak=1.-smoothstep(r*.5,r*1.04,dd);
-          float dy=-d.y,hz=length(d.xz+vec2(n3-.5,n1-.5)*.05*clamp(dy*4.,0.,1.));float bahn=(1.-smoothstep(b.y*.5,b.y,hz+(n2-.5)*.008))*step(0.,dy)*(1.-smoothstep(b.x*.75,b.x,dy+(n1-.5)*.07));
-          gBlut=max(gBlut,max(soak,bahn));
-          vec3 q=d-dot(d,vec3(0,1,0))*vec3(0,.62,0);gLoch=max(gLoch,(1.-smoothstep(b.z*.55,b.z,length(q)+(n2-.5)*.006)));}
-        vec3 blut=mix(vec3(.15,.006,.004),vec3(.055,.002,.002),clamp(gBlut*.55+n3*.5,0.,1.));
-        surfaceAlbedo=mix(surfaceAlbedo,mix(surfaceAlbedo*vec3(.62,.05,.04),blut,.8),smoothstep(.05,.75,gBlut));surfaceAlbedo=mix(surfaceAlbedo,vec3(.022,.001,.001),gLoch);}`,
-      CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:'metallicRoughness.r=mix(metallicRoughness.r,0.,smoothstep(.1,.5,gBlut)*.9);metallicRoughness.g=mix(metallicRoughness.g,.34+.1*gLoch,smoothstep(.3,.95,gBlut)*.8);'};}
+      // A: Mitte + Fleck, B: Laufweite, Breite, Spaltbreite, Art (0 Stich, 1 Schnitt, 2 Kratzer), C: halbe Schnittlinie + Tiefe, D: Normale
+      CUSTOM_FRAGMENT_UPDATE_ALBEDO:`if(blutN>.5){float n1=bn(vRuhe*34.),n2=bn(vRuhe*120.),n3=bn(vRuhe*11.);float rand=0.;
+        for(int i=0;i<${MAX};i++){if(float(i)>=blutN)break;vec4 a=blutA[i],b=blutB[i],c=blutC[i],e=blutD[i];vec3 d=vRuhe-a.xyz;if(dot(d,d)>.42)continue;
+          d-=e.xyz*dot(d,e.xyz)*.72;float hl=length(c.xyz),q=hl>.001?clamp(dot(d,c.xyz)/(hl*hl),-1.,1.):0.;vec3 l=d-c.xyz*q;float dl=length(l);
+          float offen=b.z*(1.-q*q*.85)*(hl>.001?1.:1.);
+          if(b.w>1.5){gRitz=max(gRitz,(1.-smoothstep(.005,.0105,dl+(n2-.5)*.004))*(1.-smoothstep(.8,1.,abs(q))));continue;}
+          float r=a.w,dd=length(l*vec3(1.,l.y<0.?.72:1.15,1.))+(n1-.5)*r*.6+(n2-.5)*.012;float soak=1.-smoothstep(r*.5,r*1.04,dd);
+          float bahn=0.;for(int k=0;k<3;k++){float o=float(k)-1.;vec3 s=d-c.xyz*o*.72;float dy=-s.y,hz=length(s.xz+vec2(n3-.5,n1-.5)*.05*clamp(dy*4.,0.,1.));float w=b.y*(k==1?1.:.62),z=b.x*(k==1?1.:k==0?.55:.75);if(hl<.001&&k!=1)continue;bahn=max(bahn,(1.-smoothstep(w*.45,w,hz+(n2-.5)*.008))*step(0.,dy)*(1.-smoothstep(z*.75,z,dy+(n1-.5)*.07)));}
+          gBlut=max(gBlut,max(soak,bahn));float o2=dl+(n2-.5)*.005;gLoch=max(gLoch,1.-smoothstep(offen*.35,offen*.75,o2));rand=max(rand,1.-smoothstep(offen*.8,offen*1.55,o2));}
+        vec3 blut=mix(vec3(.34,.008,.010),vec3(.12,.003,.005),clamp(gBlut*.5+n3*.5,0.,1.));
+        surfaceAlbedo=mix(surfaceAlbedo,mix(surfaceAlbedo*vec3(.62,.05,.04),blut,.82),smoothstep(.05,.7,gBlut));
+        surfaceAlbedo=mix(surfaceAlbedo,vec3(.46,.035,.03),rand*.85);surfaceAlbedo=mix(surfaceAlbedo,vec3(.045,.002,.003),gLoch);surfaceAlbedo=mix(surfaceAlbedo,vec3(.05,.055,.07),smoothstep(.05,.45,gRitz)*.85);surfaceAlbedo=mix(surfaceAlbedo,vec3(.93,.95,1.),smoothstep(.6,.95,gRitz));}`,
+      CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:'metallicRoughness.r=mix(metallicRoughness.r,0.,smoothstep(.1,.5,gBlut)*.9);metallicRoughness.g=mix(metallicRoughness.g,.3,smoothstep(.3,.95,gBlut)*.8);metallicRoughness.g=mix(metallicRoughness.g,.18,gRitz);'};}
   }
   const p=new Blood(material);
-  p.set=(i,{pos,soak,drip,width,hole})=>{p.a.set([...pos,soak],i*4);p.b.set([drip,width,hole,0],i*4);p.n=Math.max(p.n,i+1);};
-  p.clear=()=>{p.n=0;p.a.fill(0);p.b.fill(0);};
+  p.set=(i,{pos,soak=0,drip=0,width=0,hole=0,art=0,line=[0,0,0],n=[0,0,1]})=>{p.wa.set([...pos,soak],i*4);p.wb.set([drip,width,hole,art],i*4);p.wc.set([...line,0],i*4);p.wd.set([...n,0],i*4);p.n=Math.max(p.n,i+1);};
+  p.clear=()=>{p.n=0;for(const k of 'abcd')p['w'+k].fill(0);};
   p.MAX=MAX;return p;
 }
 
 // Fliegende Tropfen und Flecken am Boden
 export function createBloodFx(B,scene,shadow){
-  const wet=new B.PBRMaterial('blutstropfen',scene);wet.albedoColor=new B.Color3(.42,.012,.01);wet.metallic=0;wet.roughness=.4;wet.emissiveColor=new B.Color3(.035,.001,.001);
+  const wet=new B.PBRMaterial('blutstropfen',scene);wet.albedoColor=new B.Color3(.55,.015,.015);wet.metallic=0;wet.roughness=.4;wet.emissiveColor=new B.Color3(.035,.001,.001);
   const N=220,drop=B.MeshBuilder.CreateSphere('tropfen',{diameter:1,segments:4},scene);drop.material=wet;drop.isPickable=false;drop.alwaysSelectAsActiveMesh=true;
   const dm=new Float32Array(N*16);drop.thinInstanceSetBuffer('matrix',dm,16,false);
   const cv=new B.DynamicTexture('fleck',{width:512,height:512},scene,true),g=cv.getContext();
@@ -38,7 +42,7 @@ export function createBloodFx(B,scene,shadow){
   let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   g.clearRect(0,0,512,512);
   for(let k=0;k<4;k++){const cx=128+256*(k%2),cy=128+256*(k>>1);g.save();g.beginPath();g.rect(cx-126,cy-126,252,252);g.clip();
-    const gr=g.createRadialGradient(cx,cy,10,cx,cy,80);gr.addColorStop(0,'rgba(48,2,2,.97)');gr.addColorStop(.75,'rgba(70,4,3,.95)');gr.addColorStop(1,'rgba(58,3,3,.88)');g.fillStyle=gr;
+    const gr=g.createRadialGradient(cx,cy,10,cx,cy,80);gr.addColorStop(0,'rgba(96,4,6,.97)');gr.addColorStop(.75,'rgba(126,8,9,.95)');gr.addColorStop(1,'rgba(104,6,7,.88)');g.fillStyle=gr;
     g.beginPath();const pts=26,rad=[];for(let i=0;i<pts;i++)rad.push(58+r()*22);for(let i=0;i<=pts;i++){const a=i/pts*6.283,R=rad[i%pts],a2=(i+.5)/pts*6.283,R2=(R+rad[(i+1)%pts])/2;i?g.quadraticCurveTo(cx+Math.cos(a)*R*1.04,cy+Math.sin(a)*R*1.04,cx+Math.cos(a2)*R2,cy+Math.sin(a2)*R2):g.moveTo(cx+Math.cos(a2)*R2,cy+Math.sin(a2)*R2);}g.fill();
     for(let i=0;i<26;i++){const a=r()*6.283,q=80+r()*42,s=1.5+r()*r()*9;g.beginPath();g.ellipse(cx+Math.cos(a)*q,cy+Math.sin(a)*q,s*1.6,s,a,0,6.283);g.fill();}g.restore();}
   cv.update();cv.hasAlpha=true;

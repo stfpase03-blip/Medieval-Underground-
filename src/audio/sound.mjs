@@ -1,25 +1,41 @@
-// Töne: CC0-Aufnahmen plus kleine berechnete Geräusche (Schritte, Aufprall, Atem).
-const FILES=['clash1','clash3','clash5','clash7','clash9','clash10','swish3','swish5','swish7','swish9','stab',...Array.from({length:19},(_,i)=>'grunt'+(i+1))];
+// Ton: geschichtete Aufnahmen mit Raumhall, Richtung, Stimmen je Kämpfer, Atem, Herzschlag, Umgebung und Trommeln.
+const SATZ={klirr:8,bruch:3,ruestung:5,kratzen:3,hieb:6,wucht:3,schnitt:6,stich:5,raus:4,knochen:3,dumpf:3,spritz:4,tropf:3,schritt:6,eisen:6,schleifen:1,stoff:3,rassel:3,sturz:3,eisensturz:3,schwertfall:3,ziehen:1,herz:1,
+  k_anstr:5,r_anstr:5,k_schmerz:6,r_schmerz:6,k_schwer:3,r_schwer:3,k_tod:3,r_tod:3,k_gurgel:3,r_gurgel:3,k_atem:4,r_atem:4,k_husten:1,r_husten:1};
+const EINZEL=['umgebung','musik_trommel','ende_sieg','ende_tod'];
 export function createSound(base='./assets/sound/'){
-  let ac=null,out=null,noise=null,muted=false;const buf={};
-  const play=(n,{gain=1,rate=1,pan=0,at=0}={})=>{if(!ac||!buf[n])return;const s=ac.createBufferSource();s.buffer=buf[n];s.playbackRate.value=rate;const g=ac.createGain();g.gain.value=gain;const p=ac.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,pan));s.connect(g).connect(p).connect(out);s.start(ac.currentTime+at);};
-  const puff=({f=400,q=.8,gain=.3,len=.12,type='lowpass',pan=0,attack=.004})=>{if(!ac)return;const s=ac.createBufferSource();s.buffer=noise;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+attack);g.gain.exponentialRampToValueAtTime(.0005,t+len);const p=ac.createStereoPanner();p.pan.value=pan;s.connect(fl).connect(g).connect(p).connect(out);s.start(t,Math.random()*.8,len+.05);};
-  const pick=a=>a[Math.random()*a.length|0],r=(a=.92,b=1.08)=>a+Math.random()*(b-a);
-  return {async start(){if(ac){ac.resume();return;}const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;ac=new C();ac.resume();out=ac.createDynamicsCompressor();const m=ac.createGain();m.gain.value=.85;out.connect(m).connect(ac.destination);this.master=m;m.gain.value=muted?0:.85;
-      noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-      await Promise.all(FILES.map(async n=>{try{const a=await (await fetch(base+n+'.mp3')).arrayBuffer();buf[n]=await new Promise((ok,no)=>ac.decodeAudioData(a,ok,no));}catch{}}));},
-    mute(v){muted=v;if(this.master)this.master.gain.value=v?0:.85;},
-    clash:(pan,hard)=>play(pick(['clash1','clash3','clash5','clash9','clash10']),{gain:hard?.9:.65,rate:r(),pan}),
-    plate:pan=>{play(pick(['clash5','clash7']),{gain:.6,rate:r(.7,.85),pan});puff({f:900,gain:.35,len:.09,pan});},
-    swing:(pan,plate)=>play(pick(['swish3','swish5','swish7','swish9']),{gain:.55,rate:r(.55,.75),pan}),
-    stab:pan=>{play('stab',{gain:.55,rate:r(.85,1),pan});puff({f:520,gain:.5,len:.13,pan});puff({f:1900,q:2,type:'bandpass',gain:.12,len:.18,pan,attack:.03});},
-    pull:pan=>puff({f:1400,q:1.5,type:'bandpass',gain:.16,len:.22,pan,attack:.08}),
-    thud:pan=>{puff({f:240,gain:.5,len:.14,pan});},
-    hurt:(pan,zone,low)=>play(pick(zone==='bauch'?['grunt2','grunt9','grunt5']:zone==='hals'?['grunt18','grunt14']:zone==='brust'?['grunt6','grunt8','grunt12']:['grunt3','grunt4','grunt11','grunt16','grunt15']),{gain:.6,rate:r(.93,1.04)*(low?.93:1),pan,at:.05}),
-    effort:(pan,low)=>{if(Math.random()<.5)play(pick(['grunt11','grunt15','grunt16','grunt3']),{gain:.22,rate:r(1,1.12)*(low?.93:1),pan});},
-    die:(pan,low)=>play(pick(['grunt13','grunt14','grunt17','grunt19']),{gain:.6,rate:r(.88,.96)*(low?.94:1),pan}),
-    step:(pan,plate,drag)=>{puff({f:drag>.3?700:420,gain:.09+.03*Math.random(),len:drag>.3?.2:.09,pan,attack:drag>.3?.05:.004});if(plate)puff({f:3800,q:3,type:'bandpass',gain:.018,len:.07,pan});},
-    fall:(pan,plate)=>{puff({f:170,gain:.9,len:.3,pan});if(plate){play('clash7',{gain:.35,rate:.5,pan});play('clash5',{gain:.25,rate:.62,pan,at:.09});}},
-    breath:(pan,amount,inn)=>puff({f:inn?1500:950,q:1.2,type:'bandpass',gain:.05*amount,len:inn?.4:.55,pan,attack:.15}),
-    drop:pan=>play('clash7',{gain:.4,rate:1.15,pan})};
+  const paket=fetch(base+'toene.json').then(r=>r.json()).catch(()=>({}));
+  let ac=null,master,trocken,hall,musik,mg,muted=false,amb=null;const buf={},zuletzt={},stimme={r:0,k:0},laeuft={};
+  const wahl=s=>{const n=SATZ[s];let i=1+Math.random()*n|0;if(n>1&&i===zuletzt[s])i=i%n+1;zuletzt[s]=i;return s+i;};
+  const play=(name,{g=1,r=1,pan=0,at=0,raum=.25,tief=0}={})=>{const b=buf[name];if(!ac||!b||muted)return null;const s=ac.createBufferSource(),v=ac.createGain(),p=ac.createStereoPanner(),h=ac.createGain();s.buffer=b;s.playbackRate.value=r;v.gain.value=g;p.pan.value=Math.max(-.7,Math.min(.7,pan));h.gain.value=raum;let q=s;if(tief){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=tief;s.connect(f);q=f;}q.connect(v).connect(p);p.connect(trocken);p.connect(h).connect(hall);s.start(ac.currentTime+at);return s;};
+  const z=(a=.94,b=1.06)=>a+Math.random()*(b-a),v=(s,o={})=>play(wahl(s),{r:z(),...o,g:(o.g??1)*z(.88,1.08)});
+  // Eine Stimme je Kämpfer: Wichtiges unterbricht Unwichtiges
+  const sag=(wer,art,rang,o)=>{const t=ac?.currentTime??0,l=laeuft[wer];if(l&&l.bis>t){if(l.rang>=rang)return;try{l.g.stop(t+.03);}catch{}}const n=wahl(wer+'_'+art),s=play(n,{raum:.3,...o,r:z(.96,1.04)});if(s)laeuft[wer]={g:s,rang,bis:t+(o?.at??0)+buf[n].duration*.85};};
+  const W=p=>p?'r':'k';
+  return {get bereit(){return !!buf.klirr1;},get anzahl(){return Object.keys(buf).length;},
+    async start(){if(ac){ac.resume();return;}const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;ac=new C();ac.resume();
+      const k=ac.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=5;k.attack.value=.002;k.release.value=.16;master=ac.createGain();master.gain.value=muted?0:1.15;trocken=ac.createGain();trocken.connect(k);k.connect(master).connect(ac.destination);
+      hall=ac.createConvolver();const n=ac.sampleRate*1.1|0,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<n;i++){const t=i/ac.sampleRate;y+=.38*((Math.random()*2-1)-y);d[i]=y*Math.exp(-t/.17)*(t<.012?0:1)*.55;}for(const [t,a] of [[.021,.5],[.034,.38],[.047,.42],[.071,.26],[.103,.2]])d[(t+c*.004)*ac.sampleRate|0]+=a*(c?-1:1);}hall.normalize=true;hall.buffer=ir;const hg=ac.createGain();hg.gain.value=.75;hall.connect(hg).connect(k);
+      mg=ac.createGain();mg.gain.value=0;mg.connect(master);
+      const namen=[...Object.entries(SATZ).flatMap(([s,n])=>Array.from({length:n},(_,i)=>s+(i+1))),...EINZEL];
+      const alle=await paket,lade=async q=>{try{const r=atob(alle[q]),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);const a=u.buffer;buf[q]=await new Promise((ok,no)=>ac.decodeAudioData(a,ok,no));}catch{}};
+      await Promise.all(namen.slice(0,60).map(lade));await Promise.all(namen.slice(60).map(lade));
+      if(buf.umgebung){amb=ac.createBufferSource();amb.buffer=buf.umgebung;amb.loop=true;amb.loopEnd=Math.min(24,buf.umgebung.duration);const g=ac.createGain();g.gain.value=.55;amb.connect(g).connect(master);amb.start();}
+      if(buf.musik_trommel){musik=ac.createBufferSource();musik.buffer=buf.musik_trommel;musik.loop=true;musik.loopEnd=Math.min(10,buf.musik_trommel.duration);musik.connect(mg);musik.start();}},
+    mute(m){muted=m;if(master)master.gain.value=m?0:1.15;},pause(p){if(ac)p?ac.suspend():ac.resume();},
+    trommeln(x){if(mg)mg.gain.setTargetAtTime(x,ac.currentTime,.8);},
+    los(){v('ziehen',{g:.8,pan:-.3});play('ziehen1',{g:.7,pan:.35,at:.22,r:.93});},
+    schwung(pan,plate,heavy,stich){v(heavy?'wucht':'hieb',{g:heavy?1:stich?.75:.95,pan,raum:.12});if(plate)v('rassel',{g:.7,pan,at:.03});else v('stoff',{g:.8,pan});if(heavy||Math.random()<.4)sag(W(plate),'anstr',1,{pan,g:heavy?1:.75});},
+    parade(pan,{heavy,perfekt,broken}={}){v(broken?'bruch':'klirr',{pan,g:heavy||perfekt?1.1:.9,raum:.42,r:perfekt?z(1.03,1.1):z()});if(heavy)v('bruch',{pan,g:.5});if(perfekt)play('ziehen1',{pan,g:.35,r:1.25,at:.05,raum:.6});},
+    platte(pan,{heavy,stich,kopf}={}){v('ruestung',{pan,g:heavy?1.1:.95,raum:.34,r:kopf?z(1.12,1.25):z()});if(stich)v('kratzen',{pan,g:.8,at:.02});if(heavy)v('dumpf',{pan,g:.8});},
+    wunde(pan,{kind,part,depth,plate,tot}){const w=W(plate);v(kind,{pan,g:.85+.3*depth,raum:.16});if(plate)v('ruestung',{pan,g:.35,tief:2600});if(['wade','unterarm','kopf'].includes(part))v('knochen',{pan,g:part==='kopf'?.95:.7});if(part==='schulter')v('dumpf',{pan,g:.6});v('spritz',{pan,g:.6+.6*depth,at:.05});
+      if(tot)return;if(part==='hals')sag(w,'gurgel',4,{pan,at:.06});else if(part==='bauch'||depth>.78)sag(w,'schwer',3,{pan,at:.05});else sag(w,'schmerz',2,{pan,at:.04});if(part==='brust'&&kind==='stich')v(w+'_husten',{pan,g:.8,at:.95});},
+    stoss(pan,plate){v('dumpf',{pan,g:.8});sag(W(plate),'anstr',2,{pan});},
+    raus:pan=>v('raus',{pan,g:.9,raum:.14}),
+    gurgel:(pan,plate)=>sag(W(plate),'gurgel',2,{pan,g:.8}),
+    tod(pan,plate,hals){sag(W(plate),hals?'gurgel':'tod',5,{pan,at:.05});},
+    schritt(pan,plate,drag,v0){if(drag>.3)v('schleifen',{pan,g:.8,raum:.1});v(plate?'eisen':'schritt',{pan,g:.55+.22*Math.min(2.2,v0),raum:.12});},
+    sprung(pan,plate){v('stoff',{pan});if(plate)v('rassel',{pan});},
+    sturz(pan,plate){v(plate?'eisensturz':'sturz',{pan,raum:.3});},klinge:pan=>v('schwertfall',{pan,raum:.36}),tropf:pan=>v('tropf',{pan,g:.8,r:z(.85,1.2),raum:.3}),
+    atem(pan,plate,x,ein){const s=W(plate);if(laeuft[s]?.bis>(ac?.currentTime??0))return;play(s+'_atem'+((ein?1:2)+(Math.random()<.5?2:0)),{pan,g:.5+.7*Math.min(1.6,x),r:z(),raum:.12});},
+    herz:g=>play('herz1',{g,raum:0}),ende:sieg=>play(sieg?'ende_sieg':'ende_tod',{raum:.3})};
 }

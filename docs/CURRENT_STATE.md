@@ -9,3 +9,6 @@ Browser-Einstieg, Touchbuttons und Eingabebindung erstellt. Noch keine 3D-Darste
 
 ## 0.6 – Duell mit Stichwunden (Branch claude/duell-stichwunden)
 Zwei Kämpfer (Ritter, Waffenknecht) im Burghof. Stich mit Zielwahl, Hieb, Block, Ausweichen. Bewegungen werden berechnet (Zwei-Knochen-IK, Federn, Schrittplanung), Sturz als Ragdoll. Stichwunden je Körperstelle mit Blutverlust und Folgen (Hinken, Einhändigkeit, Atemnot, Knien, Zusammenbruch). Platte lässt Stiche abgleiten, wenn keine Lücke offen ist. Tests mit Node.js ausgeführt; im Browser (Chrome, Software-Grafik) in Quer- und Hochformat angesehen. Echte iPhone-Prüfung und Bildrate offen.
+
+## 0.7 – Bunter Dorfplatz (Branch claude/duell-stichwunden)
+Neuer farbiger Stil, 3D-Dorfplatz statt Foto-Hintergrund, Einhandschwerter, Umhänge aus Stoffsimulation. Steuerkreuz, Schlag und Block nach Vorbild Fighting Underground: Schlagfolgen, Richtungsschläge, Sprung per Doppeltipp, perfekte Abwehr. 14 Trefferzonen mit Stich, Schnitt und Prellung; jede Stelle hat eigene Folgen (Hinken, Atemnot, Gurgeln, schwacher Arm, Schwert verlieren, Taumeln) und sichtbare Wunde. 140 neue geschichtete Töne. Alle 47 Tests bestanden; Quer- und Hochformat in Chrome mit Software-Grafik angesehen. Nicht geprüft: echtes iPhone, Bildrate, Töne nach Gehör.

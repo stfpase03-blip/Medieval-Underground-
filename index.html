@@ -3,35 +3,37 @@
 <head>
 <meta charset="utf-8">
 <title>Medieval Underground</title>
-<meta name="claude:search" content="Ein realistisches 3D-Ritterspiel fürs Handy: zwei Kämpfer mit Schwertern im Duell in einem alten Burghof. Man sticht, schlägt, blockt und weicht aus. Stichwunden bluten sichtbar und verändern, wie sich ein Kämpfer bewegt. Schwertkampf, Duell, Mittelalter, Kampfspiel.">
+<meta name="claude:search" content="Ein buntes 3D-Ritterspiel fürs Handy: zwei Kämpfer mit Einhandschwertern im Duell auf einem mittelalterlichen Dorfplatz. Links ein Steuerkreuz, rechts Schlag und Block. Jede Körperstelle wird anders verletzt und verändert, wie der Kämpfer sich bewegt. Schwertkampf, Kampfspiel, Fighting Game, Mittelalter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600&display=swap">
 <link rel="stylesheet" href="./src/mobile/game.css">
 </head>
 <body>
-<canvas id="arena" aria-label="Burghof mit zwei Schwertkämpfern"></canvas>
+<canvas id="arena" aria-label="Dorfplatz mit zwei Schwertkämpfern"></canvas>
+<div id="schmerz"></div>
 <div id="stand">
-  <div class="seite"><b id="nameA"></b><div class="leiste blut" aria-label="Blut"><i id="blutA"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftA"></i></div><small id="wundenA"></small></div>
-  <div class="seite rechts"><b id="nameB"></b><div class="leiste blut" aria-label="Blut"><i id="blutB"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftB"></i></div><small id="wundenB"></small></div>
+  <div class="seite"><svg class="koerper" id="koerperA" viewBox="4 0 40 65" aria-hidden="true"></svg><div><b id="nameA"></b><div class="leiste blut" aria-label="Blut"><i id="blutA"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftA"></i></div></div></div>
+  <div class="seite rechts"><div><b id="nameB"></b><div class="leiste blut" aria-label="Blut"><i id="blutB"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftB"></i></div></div><svg class="koerper" id="koerperB" viewBox="4 0 40 65" aria-hidden="true"></svg></div>
 </div>
+<div id="meldung" role="status"></div>
 <div id="steuerung">
-  <div id="links"><div id="stick"><i></i></div></div>
-  <div id="tasten"><button id="weg">Weg</button><button id="block">Block</button><button id="hieb">Hieb</button><button id="stich"><span>Hals</span>Stich<span>Bein</span></button></div>
+  <div id="pad" aria-label="Steuerkreuz"><svg viewBox="0 0 150 150" aria-hidden="true"><path d="M75 9l9 12H66zM75 141l9-12H66zM9 75l12-9v18zM141 75l-12-9v18z"/></svg><i id="nub"></i></div>
+  <button id="schlag">Schlag</button><button id="block">Block</button>
 </div>
-<div id="laden"><h1>Medieval Underground</h1><div class="leiste"><i></i></div><span>Burghof wird geladen</span></div>
+<div id="laden"><h1>Medieval Underground</h1><div class="leiste"><i></i></div><span>Dorfplatz wird geladen</span></div>
 <div id="menue" hidden>
   <h1>Medieval Underground</h1>
   <fieldset><legend>Du kämpfst als</legend>
-    <label><input type="radio" name="wer" value="0" checked><span><b>Ritter</b>Platte schützt. Langsamer.</span></label>
-    <label><input type="radio" name="wer" value="1"><span><b>Waffenknecht</b>Schnell. Jeder Stich sitzt.</span></label></fieldset>
+    <label><input type="radio" name="wer" value="0" checked><span><b>Ritter</b>Rüstung hält viel ab</span></label>
+    <label><input type="radio" name="wer" value="1"><span><b>Waffenknecht</b>Schneller, kaum Schutz</span></label></fieldset>
   <fieldset class="stufe"><legend>Gegner</legend>
     <label><input type="radio" name="stufe" value="leicht" checked><span>Leicht</span></label><label><input type="radio" name="stufe" value="normal"><span>Normal</span></label><label><input type="radio" name="stufe" value="schwer"><span>Schwer</span></label></fieldset>
   <button id="los">Kämpfen</button>
-  <p>Stich antippen: Rumpf. Hochwischen: Hals. Runterwischen: Bein.</p>
+  <p>Schlag mehrmals drücken gibt eine Schlagfolge. Mit Steuerkreuz: vor Stich, zurück weiter Hieb, hoch Hals, runter Bein. Zweimal vor oder zurück: Sprung.</p>
   <button id="ton" aria-pressed="false">Ton an</button>
 </div>
-<div id="ende" hidden><h2></h2><p></p><button id="nochmal">Nochmal</button><button id="zurueck">Menü</button></div>
+<div id="ende" hidden><h2></h2><p></p><div><button id="nochmal">Nochmal</button><button id="zurueck">Menü</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js"></script>
 <script type="module" src="./src/main.mjs"></script>
