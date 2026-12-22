@@ -3,14 +3,14 @@ import {add,mul,mad,norm,sub,len,cross} from '../duel/math.mjs';
 const MAX=12;
 export function addBloodPlugin(B,material,name,look=null){
   class Blood extends B.MaterialPluginBase{
-    constructor(m){super(m,name,220,{BLUT:true,LOOK:false});this.lf=new Float32Array(28);this.lm=new Float32Array(14);for(const k of 'abcd')this['w'+k]=new Float32Array(MAX*4);this.n=0;this._enable(true);}
+    constructor(m){super(m,name,220,{BLUT:true,LOOK:false});this.lf=new Float32Array(28);this.lm=new Float32Array(14);this.sa=new Float32Array(16);this.sb=new Float32Array(16);this.sn=0;for(const k of 'abcd')this['w'+k]=new Float32Array(MAX*4);this.n=0;this._enable(true);}
     getClassName(){return 'Blood';}
     prepareDefines(d){d.BLUT=true;d.LOOK=!!look;}
     getSamplers(l){if(look)l.push('teileS');}
     getAttributes(l){if(look)l.push('urform','uv');}
     isReadyForSubMesh(){return !look||look.bild.isReady();}
-    getUniforms(){return {ubo:[...'ABCD'].map(k=>({name:'blut'+k,size:4,arraySize:MAX,type:'vec4'})).concat({name:'blutN',size:1,type:'float'},{name:'lookF',size:4,arraySize:7,type:'vec4'},{name:'lookM',size:2,arraySize:7,type:'vec2'},{name:'lookArt',size:1,type:'float'},{name:'lookK',size:2,type:'vec2'})};}
-    bindForSubMesh(u){for(const k of 'abcd')u.updateFloatArray('blut'+k.toUpperCase(),this['w'+k]);u.updateFloat('blutN',this.n);u.updateFloatArray('lookF',this.lf);u.updateFloatArray('lookM',this.lm);if(look){u.updateFloat('lookArt',look.art);u.updateFloat2('lookK',look.schnitt??0,0);u.setTexture('teileS',look.bild);}}
+    getUniforms(){return {ubo:[...'ABCD'].map(k=>({name:'blut'+k,size:4,arraySize:MAX,type:'vec4'})).concat({name:'blutN',size:1,type:'float'},{name:'lookF',size:4,arraySize:7,type:'vec4'},{name:'lookM',size:2,arraySize:7,type:'vec2'},{name:'lookArt',size:1,type:'float'},{name:'lookK',size:2,type:'vec2'},{name:'abA',size:4,arraySize:4,type:'vec4'},{name:'abB',size:4,arraySize:4,type:'vec4'},{name:'abN',size:1,type:'float'})};}
+    bindForSubMesh(u){for(const k of 'abcd')u.updateFloatArray('blut'+k.toUpperCase(),this['w'+k]);u.updateFloat('blutN',this.n);u.updateFloatArray('lookF',this.lf);u.updateFloatArray('lookM',this.lm);if(look){u.updateFloat('lookArt',look.art);u.updateFloat2('lookK',look.schnitt??0,0);u.updateFloatArray('abA',this.sa);u.updateFloatArray('abB',this.sb);u.updateFloat('abN',this.sn);u.setTexture('teileS',look.bild);}}
     getCustomCode(t){return t==='vertex'?{CUSTOM_VERTEX_DEFINITIONS:'varying vec3 vRuhe;\n#ifdef LOOK\nattribute vec3 urform;\n#ifndef UV1\nattribute vec2 uv;\n#endif\nvarying vec3 vUr;varying vec2 vZw;\n#endif\n',CUSTOM_VERTEX_UPDATE_POSITION:'vRuhe=position;\n#ifdef LOOK\nvUr=urform;vZw=uv;\n#endif\n'}:t!=='fragment'?null:{
       CUSTOM_FRAGMENT_DEFINITIONS:`
 #ifdef LOOK
@@ -18,14 +18,19 @@ uniform sampler2D teileS;varying vec3 vUr;varying vec2 vZw;
 float kAB(float v,float e,float a){return smoothstep(e-a,e+a,v);}float kBD(float v,float c,float w,float a){return 1.-smoothstep(w-a,w+a,abs(v-c));}
 void lage(inout vec3 f,inout vec2 mr,vec3 c,vec2 n,float w){w=clamp(w,0.,1.);f=mix(f,c,w);mr=mix(mr,n,w);}
 #endif
-varying vec3 vRuhe;float gBlut=0.;float gH=0.;float gNass=0.;float gStoff=0.;float gHaut=0.;vec2 gMR=vec2(.7,.3);float gLoch=0.;float gRitz=0.;
+varying vec3 vRuhe;float gBlut=0.;float gH=0.;float gNass=0.;float gStoff=0.;float strAb(vec3 p,vec3 a,vec3 b,float m){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,m));}
+       float armAb(vec3 p){vec3 e=vec3(.314,1.23,-.043);return min(strAb(p,vec3(.22,1.475,-.051),e,1.),strAb(p,e,vec3(.428,1.014,.033),1.6));}
+       float gHaut=0.;float gAb=0.;vec2 gMR=vec2(.7,.3);float gLoch=0.;float gRitz=0.;
         float bh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
         float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
       // A: Mitte + Fleck, B: Laufweite, Breite, Spaltbreite, Art (0 Stich, 1 Schnitt, 2 Kratzer), C: halbe Schnittlinie + Tiefe, D: Normale
       CUSTOM_FRAGMENT_UPDATE_ALBEDO:`
 #ifdef LOOK
         // Farben direkt auf der Form: jede Grenze ist eine Formel und deshalb in jeder Nähe scharf
-        {vec3 u=vUr;if(lookK.x>0.&&u.y>lookK.x)discard;float ax=abs(u.x),y=u.y,z=u.z,t=length(vec2(ax-.22,y-1.48)),aY=fwidth(y)*.75+1e-5,aX=fwidth(ax)*.75+1e-5,aT=fwidth(t)*.75+1e-5,ton=1.;vec4 q[7];for(int k=0;k<7;k++)q[k]=lookF[k];
+        {vec3 u=vUr;if(lookK.x>0.&&u.y>lookK.x)discard;
+         // Abgetrennt: alles jenseits der Schnittebene weglassen (beim Teil umgekehrt), der Rand ist nass von Blut
+         for(int k=0;k<4;k++){if(float(k)>=abN)break;vec3 dv=u-abA[k].xyz;float ta=dot(dv,abB[k].xyz),sr=abB[k].w,sei=sign(sr),art=abs(sr)-1.;float wo=art>.5?-1.:1.;if(u.x*sei<=.012||(abA[k].w>.5?armAb(vec3(abs(u.x),u.yz))>.105:length(dv-abB[k].xyz*ta)>abA[k].w))continue;float za=(bn(u*70.)-.5)*.010+(bn(u*210.)-.5)*.004;if((ta+za)*wo>0.)discard;float ab=-ta*wo,ro=1.-smoothstep(.012,.050+.075*bn(u*vec3(46.,9.,46.)),ab);gAb=max(gAb,ro);}
+        float ax=abs(u.x),y=u.y,z=u.z,t=length(vec2(ax-.22,y-1.48)),aY=fwidth(y)*.75+1e-5,aX=fwidth(ax)*.75+1e-5,aT=fwidth(t)*.75+1e-5,ton=1.;vec4 q[7];for(int k=0;k<7;k++)q[k]=lookF[k];
          vec3 f=q[0].rgb;vec2 mr=lookM[0];
          if(lookArt<.5){
            lage(f,mr,q[1].rgb,lookM[1],kAB(y,1.578,aY)); lage(f,mr,q[2].rgb,lookM[2],(1.-kAB(y,1.578,aY))*kAB(y,1.0,aY)*(1.-kAB(ax,.205,aX)));
@@ -50,7 +55,8 @@ varying vec3 vRuhe;float gBlut=0.;float gH=0.;float gNass=0.;float gStoff=0.;flo
          // gemalte Kanten und Falten, oben heller
          ton*=mix(.62,1.22,vZw.y)*(.90+.12*clamp(y/1.8,0.,1.));surfaceAlbedo=f*ton;gMR=mr;}
 #endif
-        if(blutN>.5){float stahl=smoothstep(.35,.6,gMR.x),haut=gHaut,stoff=(1.-stahl)*(1.-haut);float n1=bn(vRuhe*38.),n2=bn(vRuhe*140.),n3=bn(vRuhe*12.);float rand=0.,wand=0.,saum=0.,nass=0.;
+        if(gAb>.0){surfaceAlbedo=mix(surfaceAlbedo,mix(vec3(.24,.003,.005),vec3(.12,.002,.004),bn(vRuhe*60.)),smoothstep(.1,.5,gAb)*.96);gNass=gAb;gBlut=gAb;}
+       if(blutN>.5){float stahl=smoothstep(.35,.6,gMR.x),haut=gHaut,stoff=(1.-stahl)*(1.-haut);float n1=bn(vRuhe*38.),n2=bn(vRuhe*140.),n3=bn(vRuhe*12.);float rand=0.,wand=0.,saum=0.,nass=0.;
         for(int i=0;i<${MAX};i++){if(float(i)>=blutN)break;vec4 a=blutA[i],b=blutB[i],c=blutC[i],e=blutD[i];vec3 d=vRuhe-a.xyz;if(dot(d.xz,d.xz)>.085||d.y>.26||d.y<-b.x-.28)continue;
           float weg=dot(d,e.xyz);if(weg<-.14)continue;d-=e.xyz*weg*.72;float hl=length(c.xyz),q=hl>.001?clamp(dot(d,c.xyz)/(hl*hl),-1.,1.):0.;vec3 l=d-c.xyz*q;float dl=length(l);
           if(b.w>1.5){float kr=(1.-smoothstep(.0030,.0085,dl+(n2-.5)*.003))*(1.-smoothstep(.75,1.,abs(q)));gRitz=max(gRitz,kr);gH-=.0022*kr;gH+=.0012*(smoothstep(.006,.010,dl)-smoothstep(.010,.018,dl))*(1.-smoothstep(.75,1.,abs(q)));continue;}
@@ -72,7 +78,7 @@ varying vec3 vRuhe;float gBlut=0.;float gH=0.;float gNass=0.;float gStoff=0.;flo
         vec3 lippe=haut*vec3(.62,.13,.10)+stoff*(grund*.45+vec3(.05,.0,.0))+stahl*vec3(.62,.66,.72);surfaceAlbedo=mix(surfaceAlbedo,lippe,rand*mix(.85,.92,stahl)*(1.-gBlut*.45));
         // Tiefe: nasses Fleisch mit Fasern, innen fast schwarz
         float faser=bn(vRuhe*vec3(260.,90.,260.));vec3 fleisch=mix(vec3(.46,.035,.030),vec3(.26,.012,.014),faser);surfaceAlbedo=mix(surfaceAlbedo,fleisch,wand);surfaceAlbedo=mix(surfaceAlbedo,vec3(.030,.001,.002),gLoch);
-        surfaceAlbedo=mix(surfaceAlbedo,vec3(.05,.055,.07),smoothstep(.05,.45,gRitz)*.85);surfaceAlbedo=mix(surfaceAlbedo,vec3(.93,.95,1.),smoothstep(.6,.95,gRitz));gNass=nass;gStoff=stoff;}`,
+        surfaceAlbedo=mix(surfaceAlbedo,vec3(.05,.055,.07),smoothstep(.05,.45,gRitz)*.85);surfaceAlbedo=mix(surfaceAlbedo,vec3(.93,.95,1.),smoothstep(.6,.95,gRitz));gNass=max(gNass,nass);gStoff=stoff*(1.-gAb);}`,
       CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:'\n#ifdef LOOK\nmetallicRoughness.rg=gMR;\n#endif\nfloat bl=smoothstep(.1,.5,gBlut);metallicRoughness.r=mix(metallicRoughness.r,0.,max(bl,gNass)*.95);metallicRoughness.g=mix(metallicRoughness.g,mix(.24,.62,gStoff*(1.-gNass)),bl);metallicRoughness.g=mix(metallicRoughness.g,.10,gNass*.9);metallicRoughness.g=mix(metallicRoughness.g,.18,gRitz);',
       // Erhabene Ränder, tiefe Spalten und dickes Blut verändern auch das Licht
       CUSTOM_FRAGMENT_BEFORE_LIGHTS:'if(blutN>.5){vec3 pX=dFdx(vPositionW),pY=dFdy(vPositionW);float hX=dFdx(gH),hY=dFdy(gH);vec3 r1=cross(pY,normalW),r2=cross(normalW,pX);float de=dot(pX,r1);normalW=normalize(abs(de)*normalW-sign(de)*(hX*r1+hY*r2)*1.4);}'};}
@@ -81,7 +87,9 @@ varying vec3 vRuhe;float gBlut=0.;float gH=0.;float gNass=0.;float gStoff=0.;flo
   p.set=(i,{pos,soak=0,drip=0,width=0,hole=0,art=0,line=[0,0,0],n=[0,0,1]})=>{p.wa.set([...pos,soak],i*4);p.wb.set([drip,width,hole,art],i*4);p.wc.set([...line,0],i*4);p.wd.set([...n,0],i*4);p.n=Math.max(p.n,i+1);};
   // Farbe (linear), Metall und Rauheit eines Körperteils
   p.farbe=(k,f,me,ro)=>{p.lf.set([...f,1],k*4);p.lm.set([me,ro],k*2);};
-  p.clear=()=>{p.n=0;for(const k of 'abcd')p['w'+k].fill(0);};
+  // Schnittebene k: richtung 1 = Körper (jenseits weg), -1 = abgetrenntes Teil
+  p.schnitt=(k,e,r)=>{p.sa.set([...e.C,e.R],k*4);p.sb.set([...e.D,e.S*(r>0?1:2)],k*4);p.sn=Math.max(p.sn,k+1);};
+  p.clear=()=>{p.n=0;p.sn=0;for(const k of 'abcd')p['w'+k].fill(0);};
   p.MAX=MAX;return p;
 }
 
@@ -100,7 +108,7 @@ export function createBloodFx(B,scene,shadow){
     for(let i=0;i<26;i++){const a=r()*6.283,q=80+r()*42,s=1.5+r()*r()*9;g.beginPath();g.ellipse(cx+Math.cos(a)*q,cy+Math.sin(a)*q,s*1.6,s,a,0,6.283);g.fill();}g.restore();}
   cv.update();cv.hasAlpha=true;
   const sm=new B.PBRMaterial('flecken',scene);sm.albedoTexture=cv;sm.useAlphaFromAlbedoTexture=true;sm.transparencyMode=2;sm.metallic=0;sm.roughness=.5;sm.environmentIntensity=.35;sm.specularIntensity=.5;sm.zOffset=-2;sm.backFaceCulling=false;
-  const M=160,groups=[0,1,2,3].map(k=>{const m=new B.Mesh('fleck'+k,scene),u=(k%2)*.5,v=1-(k>>1)*.5,vd=new B.VertexData();vd.positions=[-1,0,-1,1,0,-1,1,0,1,-1,0,1];vd.normals=[0,1,0,0,1,0,0,1,0,0,1,0];vd.uvs=[u+.004,v-.004,u+.496,v-.004,u+.496,v-.496,u+.004,v-.496];vd.indices=[0,2,1,0,3,2];vd.applyToMesh(m);m.material=sm;m.isPickable=false;m.receiveShadows=true;m.alwaysSelectAsActiveMesh=true;const b=new Float32Array(M/4*16);m.thinInstanceSetBuffer('matrix',b,16,false);return {m,b,i:0,s:[]};});
+  const M=320,groups=[0,1,2,3].map(k=>{const m=new B.Mesh('fleck'+k,scene),u=(k%2)*.5,v=1-(k>>1)*.5,vd=new B.VertexData();vd.positions=[-1,0,-1,1,0,-1,1,0,1,-1,0,1];vd.normals=[0,1,0,0,1,0,0,1,0,0,1,0];vd.uvs=[u+.004,v-.004,u+.496,v-.004,u+.496,v-.496,u+.004,v-.496];vd.indices=[0,2,1,0,3,2];vd.applyToMesh(m);m.material=sm;m.isPickable=false;m.receiveShadows=true;m.alwaysSelectAsActiveMesh=true;const b=new Float32Array(M/4*16);m.thinInstanceSetBuffer('matrix',b,16,false);return {m,b,i:0,s:[]};});
   const put=(q,i)=>{const e=q.s[i],c=Math.cos(e.a)*e.r,s=Math.sin(e.a)*e.r;q.b.set([c,0,-s*e.e,0,0,1,0,0,s,0,c*e.e,0,e.x,.004+.0004*(i%20),e.z,1],i*16);};
   const splat=(x,z,rad,grow=0)=>{const q=groups[Math.random()*4|0],i=q.i++%(M/4);q.s[i]={x,z,r:grow?rad*.3:rad,to:rad,a:Math.random()*6.28,e:.7+Math.random()*.5,v:grow};put(q,i);q.d=true;return q.s[i];};
   const D=[];let next=0;

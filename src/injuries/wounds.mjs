@@ -55,5 +55,10 @@ export function resolveHit({plate,zone,kind,depth,open,roll,heavy=false}){
   if(kind==='schnitt'){const mail=zone==='kopf'||zone.startsWith('unterarm');return {kind,depth:Math.min(1,depth*(mail?.62:.85))};}
   return {kind,depth};
 }
+// ---------- Abtrennen ----------
+// Reicht der Hieb, um das Glied zu durchtrennen? Stoff und Kette: ein schwerer Hieb oder zwei gute Treffer. Platte: mehrere schwere Treffer.
+export function trennt(b,{zone,kind,depth,heavy=false,plate=false}){const q=zone.replace(/[LR]$/,'');if(kind!=='schnitt'||!['schenkel','wade','oberarm','unterarm'].includes(q))return null;
+  const S=zone.slice(-1),bein=q==='schenkel'||q==='wade',teile=bein?['schenkel'+S,'wade'+S]:['oberarm'+S,'unterarm'+S],vor=b.wounds.reduce((s,w)=>s+(teile.includes(w.zone)&&w.kind==='schnitt'?w.depth:0),0),summe=vor+depth;
+  if(plate?heavy&&summe>=1.45:heavy&&depth>=.25||summe>=.65)return (bein?'bein':'arm')+S;return null;}
 export const side=q=>q.endsWith('L')?'L':q.endsWith('R')?'R':null;
 export const part=q=>q.replace(/[LR]$/,'');

@@ -3,6 +3,7 @@ import {add,sub,mul,mad,dot,len,qmul,qinv,qrot,qbasis,cross,norm,orth,lerp} from
 import {addBloodPlugin} from './blood.mjs';
 import {BLADE} from '../duel/fighter.mjs';
 import {TEILE} from './teile.mjs';
+import {ebene,createTeile} from './abtrennen.mjs';
 import {lin,farbe,stoffe,helmBauen,klingeBauen,handBauen} from './zubehoer.mjs';
 export const loadModel=(B,scene,file,progress,base='./assets/models/')=>B.SceneLoader.LoadAssetContainerAsync(base,file,scene,progress);
 const HALB={kopf:.036,hals:.045,brust:.115,bauch:.12,schulter:.065,oberarm:.055,unterarm:.05,schenkel:.085,wade:.065};
@@ -48,27 +49,32 @@ export function createFigure(B,stage,box,tag,{plate,andere}){const typ=plate?'ri
     if(!mesh.eigen){mesh.makeGeometryUnique();mesh.eigen=true;mesh.setVerticesBuffer(new B.VertexBuffer(s.getEngine(),ur.slice(),'urform',false,false,3));}mesh.setVerticesData('position',vp,true);}
   function anziehen(L){look=L;h=.94+.12*(L.hoehe??.5);bones.Hips.node.scaling.setAll(h);const eigen=(L.helm==='visier')===plate,kg=(eigen?KG:plate?1.34:1.24)*(.88+.24*(L.kopf??.5));if(!eigen)fremdKopf();if(fremd)fremd.m.setEnabled(!eigen);lk.schnitt=eigen?0:plate?1.575:1.60;mitFremd=!eigen;const K=eigen?KE:KF;bones.Head.node.scaling.setAll(kg);for(const q of ['LeftFoot','RightFoot'])bones[q].node.scaling.setAll(1.18);
     const rb={};for(const n in bones){const b=bones[n];rb[n]={...b,t:mul(b.t,h),bindP:mul(b.bindP,h)};}rig={bones:rb};kopf.scaling.setAll(kg*h);koerper(L);
-    const faerben=(b,t)=>TEILE[t].forEach(([n,std,me,ro],k)=>{let c=lin((n==='helm'?L.helmf:L.farben?.[n])??std);if(n==='haut')c=c.map(v=>v*.92);if(n==='bart'&&L.bart!=='voll'&&L.bart){const u=lin(L.farben?.haut??'#eaa67c');c=L.bart==='ohne'?u.map(v=>v*1.25):u.map((x,i)=>x*.72+c[i]*.5);}b.farbe(k,c,me,ro);});faerben(blood,typ);if(fremd)faerben(fremd.b,plate?'knecht':'ritter');
+    const faerben=(b,t)=>TEILE[t].forEach(([n,std,me,ro],k)=>{let c=lin((n==='helm'?L.helmf:L.farben?.[n])??std);if(n==='haut')c=c.map(v=>v*.92);if(n==='bart'&&L.bart!=='voll'&&L.bart){const u=lin(L.farben?.haut??'#eaa67c');c=L.bart==='ohne'?u.map(v=>v*1.25):u.map((x,i)=>x*.72+c[i]*.5);}b.farbe(k,c,me,ro);});farben=b=>faerben(b,typ);faerben(blood,typ);if(fremd)faerben(fremd.b,plate?'knecht':'ritter');
     for(const a of anbau){stage.shadow.removeShadowCaster(a);a.dispose();}anbau=[];const an=(o,k)=>{for(const m of o){m.parent=k;m.isPickable=false;stage.shadow.addShadowCaster(m);anbau.push(m);}};
     const he=helmBauen(B,s,L.helm==='visier'?'ohne':L.helm??'ohne',K,mat,L);an(he.o,kopf);
     // Schlichter Halsring nur dort, wo ein fremder Helm auf die Rüstung trifft
     schal.material=plate?mat('ring',L.farben?.kette??'#8ea1bd',.6,.45):mat('ring',L.farben?.kette??'#8ea1bd',.6,.45);
     {const hm=plate?mat('hand',L.farben?.ruest??'#93a7c1',.78,.32):mat('hand',L.farben?.leder??'#8a5230',0,.72);haR.hand.material=haL.hand.material=hm;haR.scaling.setAll(1.06);haL.scaling.setAll(1.06*h);}
     schal.scaling.set(1.02*h,1.0*h,.95*h);schwert.bau(L);sicht();}
-  let an=true;const sicht=()=>{mesh.setEnabled(an);sword.setEnabled(an);schal.setEnabled(an&&mitFremd);for(const k of [kopf,haR,haL])k.setEnabled(an);tr.setEnabled(an);};
+  // Abtrennen: Netzdaten einmal bereitstellen
+  let glieder=null;const teile=()=>glieder??=createTeile(B,stage,{ur,vp:()=>vp,vn,uv:mesh.getVerticesData('uv'),index:mesh.getIndices(),mi:mesh.getVerticesData('matricesIndices'),mw:(()=>{const w=mesh.getVerticesData('matricesWeights'),n=w[0]+w[1]+w[2]+w[3];return n>2?Float32Array.from(w,v=>v/n):w;})(),namen:mesh.skeleton.bones.map(b=>b.name.replace(tag,'')),look:{art:plate?0:1,bild:stage.gesicht(),schnitt:0},faerben:b=>farben(b),h:()=>h});
+  let farben=()=>{},handWeg={L:false,R:false};
+  let an=true;const sicht=()=>{mesh.setEnabled(an);sword.setEnabled(an);schal.setEnabled(an&&mitFremd);kopf.setEnabled(an);haR.setEnabled(an&&!handWeg.R);haL.setEnabled(an&&!handWeg.L);tr.setEnabled(an);};
   // Lichtspur der Klinge
   const TN=14,tr=new B.Mesh(tag+'spur',s),tp=new Float32Array(TN*6),tc=new Float32Array(TN*8),ti=[];for(let i=0;i<TN-1;i++){const k=i*2;ti.push(k,k+1,k+2,k+1,k+3,k+2);}{const vd=new B.VertexData();vd.positions=tp;vd.colors=tc;vd.indices=ti;vd.normals=new Float32Array(TN*6).fill(0).map((_,i)=>i%3===1?1:0);vd.applyToMesh(tr,true);}
   const tm=new B.StandardMaterial(tag+'spur',s);tm.emissiveColor=B.Color3.White();tm.disableLighting=true;tm.backFaceCulling=false;tr.material=tm;tr.hasVertexAlpha=true;tr.alwaysSelectAsActiveMesh=true;tr.isPickable=false;tr.applyFog=false;let spur=[];
   let wounds=[],loose=null,zeit=0;
   const pose=(p,dir,x)=>{sword.position.set(...p);sword.rotationQuaternion.set(...qbasis(x,dir,cross(x,dir)));};
   const male=(o,w)=>{blood.set(o.i,w);if(mitFremd&&o.part==='kopf')fremd.b.set(o.i,{...w,pos:sub(w.pos,bones.Head.bindP)});};
-  return {get rig(){return rig;},get look(){return look;},mesh,blood,plate,typ,anziehen,zeigen(v){an=v;sicht();},get an(){return an;},
+  return {get rig(){return rig;},get look(){return look;},mesh,blood,plate,typ,anziehen,zeigen(v){an=v;if(!v)glieder?.weg();sicht();},vorbereiten:()=>teile().warm(bones),
+    trennen(f,w,teil){const e=ebene(bones,w.zone),S=teil.slice(-1),arm=teil.startsWith('arm'),T=teile().ab(f,e,w.dir,w.swing,arm?(S==='R'?haR:haL).hand:null,blood,glieder.alle.length,w.zone);if(arm){handWeg[S]=true;sicht();}return T;},
+    teileTick:(f,dt)=>glieder?glieder.tick(f,dt):[],get abgetrennt(){return glieder?.alle??[];},get an(){return an;},
     // Eintrittspunkt auf der Oberfläche suchen
     surface(p0,d){const p=mul(p0,1/h);let best=1e9,bi=-1;for(let i=0;i<vp.length;i+=3){const a=vp[i]-p[0],b=vp[i+1]-p[1],c=vp[i+2]-p[2],l2=a*a+b*b+c*c;if(l2>.07)continue;const al=a*d[0]+b*d[1]+c*d[2],fn=vn[i]*d[0]+vn[i+1]*d[1]+vn[i+2]*d[2],w=(l2-al*al)*3+(al+.05)*(al+.05)*.25+(fn>-.15?.06:0);if(w<best){best=w;bi=i;}}return bi<0?{p:p0,n:mul(d,-1)}:{p:[vp[bi]*h,vp[bi+1]*h,vp[bi+2]*h],n:norm([vn[bi],vn[bi+1],vn[bi+2]])};},
     wound(w){const q=this.surface(w.bind,w.bindDir),o={...w,pos:q.p,n:q.n,age:0,i:wounds.length%blood.MAX};if(w.kind!=='stich'){const t=orth(w.bindSwing,q.n),h=(HALB[w.part]??.06)*(.7+.5*w.depth);o.line=len(t)>.05?mul(norm(t),h):[h,0,0];}wounds.push(o);return o;},
     get wounds(){return wounds;},
     bloodSword(d){sb.set(0,{pos:[0,.78,0],soak:.06+.05*d,drip:.3,width:.012});},
-    reset(){wounds=[];loose=null;spur=[];blood.clear();fremd?.b.clear();sb.clear();},
+    reset(){glieder?.weg();handWeg={L:false,R:false};wounds=[];loose=null;spur=[];blood.clear();fremd?.b.clear();sb.clear();},
     sync(f,dt,mitBlut=true){if(!an)return;zeit+=dt;const W=f.pose.W,H=bones.Hips.node;H.position.set(f.pose.hp[0]*100,f.pose.hp[1]*100,f.pose.hp[2]*100);
       for(const n of order){const b=bones[n],q=W[n];if(q)b.node.rotationQuaternion.set(...(b.parent?qmul(qinv(W[b.parent]),q):q));}
       for(const o of wounds){o.age+=dt;if(!mitBlut)continue;if(o.kind==='platte'){if(!o.set){o.set=1;male(o,{pos:mul(o.pos,1/h),line:o.line??[.03,0,0],n:o.n,art:2});}continue;}

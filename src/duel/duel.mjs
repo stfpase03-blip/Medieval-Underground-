@@ -1,7 +1,7 @@
 // Zwei Kämpfer gegeneinander: Klinge gegen Körper, Parade, Rüstung, Sieg.
 import {add,sub,mul,mad,dot,len,norm,lerp,clamp,orth} from './math.mjs';
 import {createFighter,BLADE} from './fighter.mjs';
-import {resolveHit,part,verbinden} from '../injuries/wounds.mjs';
+import {trennt,resolveHit,part,verbinden} from '../injuries/wounds.mjs';
 export function segPoint(p,a,b){const d=sub(b,a),t=clamp(dot(sub(p,a),d)/(dot(d,d)||1e-9));return len(sub(p,mad(a,d,t)));}
 // Klinge vom Griff zur Spitze abtasten: erster berührter Körperteil
 export function bladeContact(capsules,hilt,dir,from=.2,to=BLADE){
@@ -24,7 +24,9 @@ export function createKern(m,rnd=Math.random){const F=m.F;
       return;}
     Object.assign(w,{kind,depth:res.depth,gap:res.gap});A.stopT=kind==='stich'?0:a.m.heavy?.085:.05;D.stopT=.03;
     if(kind==='stich'){a.stop=true;a.pull=w;}
-    m.ev.push({type:'wunde',...w,w});D.wound(c.zone,kind,res.depth,stoss,swing);};
+    m.ev.push({type:'wunde',...w,w});
+    const teil=D.trennbar&&trennt(D.body,{zone:c.zone,kind,depth:res.depth,heavy:!!a.m.heavy,plate:D.plate});
+    if(teil&&D.trennen(teil,c.zone,res.depth,stoss,swing))m.ev.push({type:'ab',...w,teil});else D.wound(c.zone,kind,res.depth,stoss,swing);};
   const hit=(i,ziele)=>{const A=F[i],a=A.act,neu=A.sword?{p:A.sword.p,dir:A.sword.dir}:null,alt=A.sw0??neu;A.sw0=neu;
     if(!a?.angriff||a.hit||a.rec||!neu||!(a.phase==='stoss'||a.k==='stich'&&a.phase==='halt'&&a.t<9))return;
     const Z=ziele.filter(j=>F[j]&&!F[j].rag&&!a.schon?.has(j)).map(j=>({j,D:F[j],caps:F[j].capsules()}));if(!Z.length)return;const n=a.clip?9:1,vt=sub(mad(neu.p,neu.dir,BLADE),mad(alt.p,alt.dir,BLADE)),swing=len(vt)>1e-4?norm(vt):A.fwd();
@@ -56,12 +58,12 @@ export function createSchau(rig,plate,yaw=0){const f=createFighter(rig,{plate,p:
 // Massaker: Räuber kommen in Wellen von links und rechts.
 // neu(platz,level) liefert {rig,plate,hart,ki} für einen Platz, frei(platz) gibt ihn zurück.
 export const wellenGroesse=lv=>3+2*lv,gleichzeitig=lv=>Math.min(3,1+Math.ceil(lv/2));
-export function createHorde(rig,plate,{neu,frei,denker,rnd=Math.random,plaetze=5,hart=1}){
+export function createHorde(rig,plate,{neu,frei,denker,rnd=Math.random,plaetze=6,hart=1,abtrennen=()=>true}){
   const F=[createFighter(rig,{plate,p:[0,0],yaw:Math.PI/2,seed:3+rnd()*1e4|0,hart:hart*.17,grenze:4.2})],P=F[0],m={F,winner:null,ev:[],t:0,horde:true,lv:1,offen:0,besiegt:0,pause:1.4,ziel:null,start:true},hit=createKern(m,rnd);let spawn=.4;
   const welle=()=>{P.hart=hart*Math.min(.75,.17+.035*(m.lv-1));m.offen=wellenGroesse(m.lv);spawn=.3;m.ev.push({type:'welle',lv:m.lv});};
-  const lebt=()=>F.map((f,i)=>i&&f?.alive?i:0).filter(Boolean);
+  const lebt=()=>F.map((f,i)=>i&&f?.alive&&!f.kriecht?i:0).filter(Boolean),liegt=()=>F.map((f,i)=>i&&f?.alive&&f.kriecht?i:0).filter(Boolean);
   const auftritt=()=>{let i=1;while(i<=plaetze&&F[i])i++;if(i>plaetze)return;const L=lebt(),n=q=>L.filter(k=>Math.sign(F[k].p[0]-P.p[0])===q).length;let s=rnd()<.5?-1:1;if(n(s)>n(-s))s=-s;const o=neu(i,m.lv),x=clamp(P.p[0]+s*5.6,-8.6,8.6);
-    const f=createFighter(o.rig,{plate:o.plate,p:[x,(rnd()-.5)*.8],yaw:-s*Math.PI/2,seed:9+rnd()*1e4|0,hart:o.hart,grenze:8.8});f.ki=denker(o.ki);f.lane=0;F[i]=f;m.offen--;m.ev.push({type:'auftritt',who:i});};
+    const f=createFighter(o.rig,{plate:o.plate,p:[x,(rnd()-.5)*.8],yaw:-s*Math.PI/2,seed:9+rnd()*1e4|0,hart:o.hart,grenze:8.8});f.ki=denker(o.ki);f.trennbar=abtrennen();f.lane=0;F[i]=f;m.offen--;m.ev.push({type:'auftritt',who:i});};
   m.rest=()=>m.offen+lebt().length;
   m.step=(dt,cmds)=>{m.t+=dt;m.ev=[];const L=lebt(),cmd=cmds[0],vor=P.fwd()[0]>=0?1:-1,wunsch=Math.sign(cmd.mz||0)*vor;
     // Ziel: der Nächste, bevorzugt in Blickrichtung oder dort, wohin das Steuerkreuz zeigt
@@ -69,11 +71,11 @@ export function createHorde(rig,plate,{neu,frei,denker,rnd=Math.random,plaetze=5
     const T=z?F[z]:{p:[P.p[0]+vor*3,0,0],alive:true,aimPoint:()=>[P.p[0]+vor*2,1.2,0]};P.update(dt,cmd,T);
     L.sort((a,b)=>Math.abs(F[a].p[0]-P.p[0])-Math.abs(F[b].p[0]-P.p[0]));const mit=m.lv<3?1:2;
     L.forEach((i,k)=>{const f=F[i],d=Math.abs(f.p[0]-P.p[0]);let c;if(k<mit||f.act){f.lane=0;c=d>3?{mz:1}:f.ki.think(dt,f,P);}else {f.lane=(i%2?-1:1)*.55;c={mz:d<2.7?-.8:d>3.4?.8:0,guard:d<2.4};}f.update(dt,c,P);});
-    for(let i=1;i<F.length;i++)if(F[i]&&!F[i].alive)F[i].update(dt,{mz:0},P);
+    for(let i=1;i<F.length;i++)if(F[i]&&!L.includes(i))F[i].update(dt,{mz:0},P);
     const S=[0,...L].filter(i=>!F[i].rag);for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++)trennen(F[S[a]],F[S[b]]);
-    if(L.length)hit(0,L);for(const i of L)if(P.alive)hit(i,[0]);
+    const Z=[...L,...liegt()];if(Z.length)hit(0,Z);for(const i of L)if(P.alive)hit(i,[0]);
     F.forEach((f,i)=>{if(f)for(const e of f.ev)m.ev.push({...e,who:e.who??i});});
-    for(let i=1;i<F.length;i++){const f=F[i];if(!f||f.alive)continue;if(!f.gezaehlt){f.gezaehlt=true;m.besiegt++;f.wegT=0;m.ev.push({type:'besiegt',who:i});}if((f.wegT+=dt)>4.5){m.ev.push({type:'weg',who:i,at:[f.p[0],.1,f.p[2]]});F[i]=null;frei(i);}}
+    for(let i=1;i<F.length;i++){const f=F[i];if(!f||f.alive&&!f.kriecht)continue;if(!f.gezaehlt){f.gezaehlt=true;m.besiegt++;f.wegT=0;m.ev.push({type:'besiegt',who:i});}if(!f.body.down&&Object.keys(f.ab).length)continue;if((f.wegT+=dt)>4.5){m.ev.push({type:'weg',who:i,at:[f.p[0],.1,f.p[2]]});F[i]=null;frei(i);}}
     if(!P.alive){if(m.winner===null){m.winner=1;m.endT=m.t;}return m.ev;}
     if(m.pause>0){if((m.pause-=dt)<=0){if(!m.start){m.lv++;}m.start=false;welle();}return m.ev;}
     if(m.offen>0){if(L.length<gleichzeitig(m.lv)&&(spawn-=dt)<=0){auftritt();spawn=.5+rnd();}}

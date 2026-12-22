@@ -13,7 +13,7 @@ const zeile=(n,sub,...c)=>h('div',{class:'zeile'+(c.length<2?' z2':'')},h('div',
 const laut=(n,k)=>{const [i,w]=regler(k,0,1,k+'On');return zeile(n,null,i,h('div',{class:'wr'},w,schalter(k+'On',n,i)));};
 const SEITEN={Ton:()=>[laut('Gesamtlautstärke','vol'),laut('Schläge und Treffer','fx'),laut('Musik und Dorf','amb')],
   Grafik:()=>[zeile('Qualität','Niedrig: schnell, ohne Schatten. Hoch: volle Schärfe.',wahl('q',[['niedrig','Niedrig'],['mittel','Mittel'],['hoch','Hoch']])),zeile('Kamera-Wackeln','Bild wackelt bei Treffern',schalter('shake','Kamera-Wackeln')),zeile('Zeitlupe','Auch bei normalen harten Treffern. Beim letzten Treffer immer.',schalter('stop','Zeitlupe'))],
-  Blut:()=>[zeile('Blut und Wunden','Aus: keine Wunden, kein Blut zu sehen. Die Folgen der Treffer bleiben.',wahl('blut',[[0,'Aus'],[1,'Wenig'],[2,'Normal'],[3,'Viel']]))],
+  Blut:()=>[zeile('Blut und Wunden','Aus: keine Wunden, kein Blut zu sehen. Die Folgen der Treffer bleiben.',wahl('blut',[[0,'Aus'],[1,'Wenig'],[2,'Normal'],[3,'Viel']])),zeile('Abtrennen','Im Massaker können Gegner Arme und Beine verlieren. Nur mit Blut.',schalter('ab','Abtrennen'))],
   Steuerung:()=>[zeile('Tasten-Größe',null,...regler('ks',.7,1.4)),zeile('Tasten-Sichtbarkeit',null,...regler('ko',.3,1))],
   Spiel:()=>[zeile('Tempo',null,wahl('tempo',[[1.1,'Ruhig'],[1.28,'Normal'],[1.5,'Schnell']])),zeile('Schwierigkeit','Gilt ab dem nächsten Kampf',wahl('diff',STUFEN.map((s,i)=>[i,s[0]])))]};
 let tab='Ton';

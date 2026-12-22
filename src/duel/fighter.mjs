@@ -28,7 +28,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
   const dim={uaL:L('LeftArm','LeftForeArm'),faL:L('LeftForeArm','LeftHand'),uaR:L('RightArm','RightForeArm'),faR:L('RightForeArm','RightHand'),
     thL:L('LeftUpLeg','LeftLeg'),shL:L('LeftLeg','LeftFoot'),thR:L('RightUpLeg','RightLeg'),shR:L('RightLeg','RightFoot'),ankL:B.LeftFoot.bindP[1],ankR:B.RightFoot.bindP[1]};
   let sd=seed*7919;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-  const f={plate,rig,dim,rnd,hart,grenze,lane:0,p:[p[0],0,p[1]],yaw,vel:[0,0,0],push:[0,0,0],stam:100,body:createBody(),act:null,buf:null,guard:false,guardT:0,openT:0,stopT:0,
+  const f={plate,rig,dim,rnd,hart,grenze,lane:0,trennbar:false,ab:{},kriecht:false,p:[p[0],0,p[1]],yaw,vel:[0,0,0],push:[0,0,0],stam:100,body:createBody(),act:null,buf:null,guard:false,guardT:0,openT:0,stopT:0,
     dizzy:0,knieT:0,knieS:null,twistX:0,twistV:0,clutch:null,clutchW:0,freeW:0,kneelW:0,cw:0,bw:0,gT:0,time:rnd()*9,ev:[],hasSword:true,dead:false,rag:null,won:false,gaveUp:false,dying:null,pose:null,
     cur:{hilt:GUARD.hilt.slice(),dir:norm(GUARD.dir),pitch:.1,twist:-.16,crouch:.08,hips:-.34,head:0},
     sp:{chest:spring(),head:spring(),hips:spring(),armL:spring(),armR:spring(),kneeL:spring(),kneeR:spring()},gait:0,breath:0,legs:{},
@@ -66,19 +66,27 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     f.clutch=q!=='kopf'&&q!=='wade'&&zone!=='oberarmL'&&zone!=='unterarmL'?{zone,until:f.time+(q==='hals'?99:q==='bauch'?5:2.4)}:null;
     interrupt('getroffen',{kopf:.8,hals:1.05,brust:.62,bauch:.85,schulter:.5,oberarm:.42,unterarm:.46,schenkel:.55,wade:.8}[q]*(.65+.4*depth),{zone,part:q,S,kind});
     if(f.body.down)f.collapse(dir,zone);else if(f.body.disarmed&&!f.gaveUp)f.surrender();};
+  // Glied ab: ohne Bein stürzt er und kriecht, ohne Schwertarm bricht er zusammen. Beides verblutet.
+  f.trennen=(teil,zone,depth,dir,swing)=>{if(f.ab[teil])return false;f.body=addWound(f.body,zone,'schnitt',depth,.35);f.body={...f.body,down:false,disarmed:false,blood:clamp(f.body.blood,34,72)};f.ab[teil]={zone,t:0};const S=teil.slice(-1),d2=norm(add(mul(dir,.5),swing??dir));
+    f.sp.chest.v=add(f.sp.chest.v,mul(d2,3.4));f.sp.head.v=add(f.sp.head.v,mul(d2,3));f.push=mad(f.push,dir,1.1);f.openT=2;
+    if(teil.startsWith('bein')){f.act=null;f.guard=false;f.buf=null;if(!f.kriecht){f.dropSword();f.kriecht=true;f.kr={t:0,von:f.pose,yaw:f.yaw,ph:rnd()*6,auf:false};}}
+    else {f.clutch=S==='R'?{zone,until:1e9}:null;interrupt('getroffen',.9,{zone,part:part(zone),S,kind:'schnitt'});if(S==='R'&&!f.gaveUp)f.surrender();}
+    return true;};
   // Die Hand kann das Schwert nicht mehr halten
   f.surrender=()=>{f.gaveUp=true;f.act=null;f.guard=false;f.dying={t:0,kneel:Infinity,dir:fwd(),zone:'hand',ergibt:true};f.ev.push({type:'ergibt'});};
-  f.collapse=(dir,zone)=>{if(f.dying&&!f.dying.ergibt)return;const quick=zone==='kopf';f.dying={t:f.dying?1:0,kneel:quick?0:.95,dir:dir??mul(fwd(),rnd()<.6?1:-1),zone};f.act=null;f.guard=false;f.ev.push({type:'sterben',quick});};
+  f.collapse=(dir,zone)=>{if(f.dying&&!f.dying.ergibt)return;const quick=zone==='kopf'||f.kriecht;f.dying={t:f.dying?1:0,kneel:quick?0:.95,dir:dir??mul(fwd(),rnd()<.6?1:-1),zone};f.act=null;f.guard=false;f.ev.push({type:'sterben',quick});};
   // ---------- Schritt der Simulation ----------
   f.update=(dt,cmd,opp)=>{f.dtz=dt;
     f.time+=dt;f.ev.length=0;const e=f.fx,frei=!(f.stopT>0);
     const before=f.body.down;f.body=tickBody(f.body,dt,f.act?.angriff?1:len(f.vel)>.4?.5:0);if(f.body.down&&!before)f.collapse(null,'blut');
+    // Verbluten nach dem Abtrennen
+    const nAb=Object.keys(f.ab).length;if(nAb&&!f.body.down){for(const k in f.ab)f.ab[k].t+=dt;const b=Math.max(0,f.body.blood-dt*(f.kriecht?6.5:f.ab.armR?11:5)*(1+.6*(nAb-1)));f.body={...f.body,blood:b,down:b===0,cause:b===0?'blut':f.body.cause};if(b===0)f.collapse(null,'blut');}
     for(const n of ['openT','stopT','dizzy','knieT'])f[n]=Math.max(0,f[n]-dt);
     if(f.buf&&(f.buf.t-=dt)<0)f.buf=null;
     if(f.alive)f.stam=Math.min(100,f.stam+dt*(f.guard?7:f.act?5:24)*e.breath);
     if(f.dying)f.dying.t+=dt;
     const to=sub(opp.p,f.p),d=Math.hypot(to[0],to[2]);
-    if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
+    if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
     let v=[0,0,0],hart=false;const a=f.act;
     f.guard=!!cmd.guard&&f.alive&&!a&&f.hasSword&&f.stam>3&&f.knieT<=0;f.guardT=f.guard?f.guardT+dt:0;
     if(a){a.t+=dt;
@@ -99,6 +107,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
       }else if(a.k==='weg'){hart=true;v=mul(a.d,4.6*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
       else if(a.t>a.dur)f.act=null;
     }else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([0,0,clamp(cmd.mz||0,-1,1)*(plate?1.95:2.2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
+    if(f.kriecht)v=f.alive&&f.kr.t>.9?mul(fwd(),.50*clamp(f.body.blood/40,.25,1)*Math.max(0,Math.sin(f.kr.ph*2))):[0,0,0];
     f.vel=lerp(f.vel,v,damp(hart?28:9,dt));f.push=mul(f.push,Math.exp(-4.2*dt));
     if(!f.rag)f.p=mad(mad(f.p,f.vel,dt),f.push,dt);
     f.p=[clamp(f.p[0],-f.grenze,f.grenze),0,f.rag?f.p[2]:f.lane+(f.p[2]-f.lane)*Math.exp(-3*dt)];
@@ -159,6 +168,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     spr(s.chest,75,11,dt);spr(s.head,95,11,dt);spr(s.hips,62,10,dt);spr(s.armL,48,8,dt);spr(s.armR,60,9,dt);spr(s.kneeL,70,9,dt);spr(s.kneeR,70,9,dt);
     f.twistV-=(f.twistX*60+f.twistV*9)*dt;f.twistX+=f.twistV*dt;
     if(f.rag){f.fall(dt);return;}
+    if(f.kriecht){f.kriechen(dt);return;}
     const mv=add(f.vel,f.push),speed=len([mv[0],0,mv[2]]),kn=!!(e.kneel||f.dying||f.knieT>.15),lunge=a?.k==='stich'&&(a.phase==='stoss'||a.phase==='halt'),cl=!!a?.clip&&!f.dying;
     f.kneelW=mix(f.kneelW,kn?1:0,damp(8,dt));
     if(cl)clipFuesse(dt,e);else schritte(dt,e,mv,speed,kn,weak);
@@ -219,6 +229,18 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     P.torso=torso;f.sword={p:hilt,dir,x:cxv};f.finish(P);
     if(!f.hasSword)f.sword=null;
     if(f.dying){if(f.dying.t>(f.dying.ergibt?.03:.25))f.dropSword();if(f.dying.t>=f.dying.kneel)f.startFall();}};
+  // Am Boden kriechen: Arme ziehen abwechselnd, das heile Bein schiebt, der Stumpf schleift
+  f.kriechen=dt=>{const K=f.kr;K.t+=dt;const kraft=clamp(f.body.blood/45,.3,1);K.ph+=dt*(f.alive&&K.t>.9?2.5*kraft:.6);const ph=K.ph,yq=qaxis(UP,f.yaw),F=fwd(),L=left(),u=smooth(clamp(K.t/.62)),fall=u*u*(3-2*u),schmerz=Math.exp(-K.t*.7),z=Math.sin(ph),w=Math.sin(f.time*17)*.012*schmerz;
+    const pr=(p,r=0,y=0)=>qmul(yq,qmul(qaxis(UP,y),qmul(qaxis(X,p),qaxis(Z,r)))),hp1=[f.p[0],.165+.012*Math.abs(z),f.p[2]];
+    const P={hp:hp1,hipsD:pr(1.46,z*.10,z*.10),chestD:pr(1.20-.05*kraft+w,-z*.13,-z*.12),headD:pr(.62+.35*(1-kraft)+.25*schmerz+w*2,z*.08,-z*.15)};
+    const V=K.von;if(u<1){P.hp=lerp(V.hp,P.hp,fall);P.hp[1]=mix(V.hp[1],P.hp[1],u**2.2);P.hipsD=qslerp(V.hipsD,P.hipsD,u);P.chestD=qslerp(V.chestD,P.chestD,Math.min(1,u*1.05));P.headD=qslerp(V.headD,P.headD,u);}
+    const T=f.torso(P),bod=q=>[q[0],Math.max(.05,q[1]),q[2]];
+    for(const [S,N,s] of [['L','Left',1],['R','Right',-1]]){const sh=T['sh'+S],c=Math.cos(ph+(s>0?0:Math.PI)),hoch=Math.max(0,Math.sin(ph+(s>0?0:Math.PI)))*.05;let zh=add(add([sh[0],.045+hoch,sh[2]],mul(F,.17+.19*c)),mul(L,s*(.07+.03*c)));if(u<1)zh=lerp(V['arm'+S].end,zh,smooth(clamp(K.t/.42)));
+      const A=ik(sh,bod(zh),dim['ua'+S],dim['fa'+S],add(mul(L,s*.9),add([0,.35,0],mul(F,-.5))));if(A.mid[1]<.05)A.mid=[A.mid[0],.05,A.mid[2]];P['arm'+S]={...A,F:norm(add(F,[0,-.12,0])),T:mul(L,-s)};if(u<1){P['arm'+S].F=norm(lerp(V['arm'+S].F,P['arm'+S].F,u));P['arm'+S].T=norm(orth(lerp(V['arm'+S].T,P['arm'+S].T,u),P['arm'+S].F));}
+      const hip=T['hip'+S],ab=!!f.ab['bein'+S],sc=ab?0:Math.max(0,Math.sin(ph*1+(s>0?1:4)));let zf=add(add([hip[0],.07,hip[2]],mul(F,-.79+.34*sc)),mul(L,s*(.05+.10*sc)));if(u<1)zf=lerp(V['leg'+S].end,zf,smooth(clamp(K.t/.5)));
+      const G=ik(hip,bod(zf),dim['th'+S],dim['sh'+S],add(mul(L,s*(.25+.9*sc)),[0,-.4,0]));if(G.mid[1]<.07)G.mid=[G.mid[0],.07,G.mid[2]];const up=norm(add(mul(F,.8),[0,.25,0])),ze=norm(orth(add([0,-.55,0],add(mul(F,-.75),mul(L,s*.35))),up));let Q=qbasis(cross(up,ze),up,ze);if(u<1)Q=qslerp(V['leg'+S].Q,Q,u);P['leg'+S]={...G,Q};}
+    P.torso=T;f.sword=null;f.finish(P);if(!K.auf&&K.t>.4){K.auf=true;f.ev.push({type:'aufschlag',at:T.mid,kriecht:true});}
+    if(f.dying)f.startFall();};
   f.dropSword=()=>{if(!f.hasSword||!f.sword)return;f.hasSword=false;f.drop={p:f.sword.p,dir:f.sword.dir,x:f.sword.x,v:add(f.vel,mul(f.dying?.dir??fwd(),.4)),w:(rnd()-.5)*2};f.ev.push({type:'verliert'});};
   // Vorwärtskette vom Becken zu Schultern und Hüftgelenken
   f.torso=P=>{const W={},set=(n,D)=>{W[n]=qmul(D,B[n].bindQ);};
@@ -239,7 +261,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     f.prevJ=f.j;f.j={hL:torso.hipL,hR:torso.hipR,sL:torso.shL,sR:torso.shR,head:P.top,eL:P.armL.mid,wL:P.armL.end,eR:P.armR.mid,wR:P.armR.end,kL:P.legL.mid,aL:P.legL.end,kR:P.legR.mid,aR:P.legR.end};f.pose=P;};
   // ---------- Fallen ----------
   f.startFall=()=>{if(f.rag)return;f.dropSword();const v={};for(const k in f.j){const u=f.prevJ?mul(sub(f.j[k],f.prevJ[k]),1/(f.dtz||1/60)):[0,0,0],l=len(u);v[k]=l>1.6?mul(u,1.6/l):u;}
-    const d=f.dying.dir,q=f.dying.zone==='kopf',w=q?.75:1,seite=mul(left(),(rnd()-.5)*1.1),dd=q?d:add(mul(d,.4),mul(fwd(),.75));
+    const d=f.dying.dir,q=f.dying.zone==='kopf',w=q?.75:1,kl=f.kriecht?.12:1,seite=mul(left(),(rnd()-.5)*1.1*kl),dd=mul(q?d:add(mul(d,.4),mul(fwd(),.75)),kl);
     f.rag=createRagdoll(f.j,v,{head:add(mul(dd,w),seite),sL:add(mul(dd,w*.8),seite),sR:add(mul(dd,w*.8),seite)});f.falls=0;f.j0={...f.j};};
   // Der Sturz rechnet in festen Schritten und wird dazwischen weich überblendet
   f.fall=dt=>{const r=f.rag;f.ragZ=(f.ragZ??0)+dt;f.ragA??={...r.p};while(f.ragZ>=1/60){f.ragZ-=1/60;f.ragA={...r.p};const m=Math.max(0,.0125*(1-r.t/.7));r.step(m>0?f.j0:null,m);}
@@ -260,7 +282,8 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     ['brust','Spine',mad(q.Spine,h,.08),mad(q.Spine,h,-.08),.145],['brust','Spine01',mad(lerp(q.Spine01,q.Spine,.4),h,.06),mad(lerp(q.Spine01,q.Spine,.4),h,-.06),.145],
     ['bauch','Spine02',mad(q.Spine02,h,.06),mad(q.Spine02,h,-.06),.14],['bauch','Hips',mad(q.Hips,h,.07),mad(q.Hips,h,-.07),.145],
     ['oberarmL','LeftArm',lerp(j.sL,j.eL,.3),j.eL,.06],['unterarmL','LeftForeArm',j.eL,j.wL,.05],['oberarmR','RightArm',lerp(j.sR,j.eR,.3),j.eR,.06],['unterarmR','RightForeArm',j.eR,j.wR,.05],
-    ['schenkelL','LeftUpLeg',j.hL,j.kL,.085],['wadeL','LeftLeg',j.kL,j.aL,.062],['schenkelR','RightUpLeg',j.hR,j.kR,.085],['wadeR','RightLeg',j.kR,j.aR,.062]];};
+    ['schenkelL','LeftUpLeg',j.hL,j.kL,.085],['wadeL','LeftLeg',j.kL,j.aL,.062],['schenkelR','RightUpLeg',j.hR,j.kR,.085],['wadeR','RightLeg',j.kR,j.aR,.062]].filter(c=>!ohne(c[0]));};
+  const ohne=z=>{const S=z.slice(-1),b=f.ab['bein'+S],a=f.ab['arm'+S];if(b)return z==='wade'+S;if(a)return z==='unterarm'+S;return false;};
   // Weltpunkt <-> Ruhehaltung eines Knochens (damit Wunden am Körper haften)
   const D=n=>qmul(f.pose.W[n],qinv(B[n].bindQ));
   f.toBind=(n,w)=>add(qrot(qinv(D(n)),sub(w,f.pose.pos[n])),B[n].bindP);f.fromBind=(n,b)=>add(qrot(D(n),sub(b,B[n].bindP)),f.pose.pos[n]);

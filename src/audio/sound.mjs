@@ -30,6 +30,9 @@ export function createSound(base='./assets/sound/'){
     platte(pan,{heavy,stich,kopf}={}){v('ruestung',{pan,g:heavy?1.1:.95,raum:.34,r:kopf?z(1.12,1.25):z()});if(stich)v('kratzen',{pan,g:.8,at:.02});if(heavy)v('dumpf',{pan,g:.8});},
     wunde(pan,{kind,part,depth,plate,tot}){const w=W(plate);v(kind,{pan,g:.85+.3*depth,raum:.16});if(plate)v('ruestung',{pan,g:.35,tief:2600});if(['wade','unterarm','kopf'].includes(part))v('knochen',{pan,g:part==='kopf'?.95:.7});if(part==='schulter')v('dumpf',{pan,g:.6});v('spritz',{pan,g:.6+.6*depth,at:.05});
       if(tot)return;if(part==='hals')sag(w,'gurgel',4,{pan,at:.06});else if(part==='bauch'||depth>.78)sag(w,'schwer',3,{pan,at:.05});else sag(w,'schmerz',2,{pan,at:.04});if(part==='brust'&&kind==='stich')v(w+'_husten',{pan,g:.8,at:.95});},
+    ab(pan,plate){v('wucht',{pan,g:1});v('schnitt',{pan,g:1.15,raum:.2});v('knochen',{pan,g:1.1,at:.02,r:z(.8,.92)});v('spritz',{pan,g:1.2,at:.05});v('spritz',{pan,g:.8,at:.22});if(plate)v('ruestung',{pan,g:.8});sag(W(plate),'schwer',4,{pan,at:.07,g:1.15});},
+    qual(pan,plate){sag(W(plate),Math.random()<.55?'schwer':'gurgel',1,{pan,g:.5});},
+    teil(pan,w){v('dumpf',{pan,g:.45+.4*w,r:z(1.0,1.2)});v('spritz',{pan,g:.35});},
     stoss(pan,plate){v('dumpf',{pan,g:.8});sag(W(plate),'anstr',2,{pan});},
     raus:pan=>v('raus',{pan,g:.9,raum:.14}),
     gurgel:(pan,plate)=>sag(W(plate),'gurgel',2,{pan,g:.8}),

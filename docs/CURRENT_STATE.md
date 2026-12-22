@@ -25,4 +25,7 @@ Technik: Farben der Figuren werden im Shader aus der Ruhelage berechnet (kein Fa
 
 ## 0.9.1
 Duelle schwerer: Gegner erkennen wiederholte Angriffe, brechen aus Trefferserien aus und kontern (lernt in fencer.mjs). Wer ohne Ausdauer schlägt, ist langsamer und schwächer (beide Seiten). Gemessen: reines Draufhauen auf Normal Gegner 5: 25 %, ab Gegner 6 fast 0 %.
-Idee des Besitzers, noch nicht entschieden: Kampf gegen viele als Standard; Beine abtrennen, Gegner verbluten, können nicht mehr laufen (zuerst im Massaker).
+Idee des Besitzers: Kampf gegen viele als Standard. Erst im Massaker ausprobieren (Abtrennen siehe 0.10).
+
+## 0.10 – Abtrennen im Massaker
+Nur Gegner im Massaker können Arme und Beine verlieren (Regel `trennt` in wounds.mjs; Platte braucht mehrere schwere Treffer). Bein ab: er stürzt, kriecht weg, verblutet. Schwertarm ab: Schwert fällt, er kniet und verblutet. Linker Arm ab: kämpft geschwächt weiter und verblutet. Darstellung in src/graphics/abtrennen.mjs (Schnittebene im Shader, Schnittfläche, fallendes Teil, beim Laden vorberechnet, etwa 3–5 ms je Schnitt am Testrechner). Schalter „Abtrennen“ in den Einstellungen; bei Blut „Aus“ immer abgeschaltet. 54 Tests bestanden, alle Modi in Chrome mit Software-Grafik durchgespielt. Offen: echtes iPhone, Klang nach Gehör.

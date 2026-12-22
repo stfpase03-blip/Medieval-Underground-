@@ -27,7 +27,7 @@ async function boot(){
   const kampf=()=>modus==='liga'||modus==='training'||modus==='massaker';
   const anziehen=(d)=>{const f=holen(d.typ);f.anziehen(d);return f;};
   const alleFrei=()=>{for(const a of alle)gibFrei(a.fig);figs=[];};
-  function reset(){fx.clear();drips=[];ended=false;camP=null;clock.reset();slow=1;slowT=0;rot=0;punch=0;shake=0;finale=0;atemT=[];meldT=0;$('#meldung').textContent='';for(const p of document.querySelectorAll('.koerper path'))p.removeAttribute('style');$('#ende').hidden=true;document.body.classList.remove('aus');document.body.dataset.modus=modus;}
+  function reset(){fx.clear();drips=[];stuempfe=[];ended=false;camP=null;clock.reset();slow=1;slowT=0;rot=0;punch=0;shake=0;finale=0;atemT=[];meldT=0;$('#meldung').textContent='';for(const p of document.querySelectorAll('.koerper path'))p.removeAttribute('style');$('#ende').hidden=true;document.body.classList.remove('aus');document.body.dataset.modus=modus;}
   const klammer=()=>match.F.forEach((f,i)=>{if(f)klammern(f,figs[i]);});
   function klammern(f,fig){const w=()=>fig.wounds.findLast?.(w=>w.zone===f.clutch?.zone&&w.kind!=='platte');f.clutchAt=()=>{const o=w();return o?f.fromBind(o.bone,o.pos):null;};f.clutchN=()=>{const o=w();return o?f.dirFromBind(o.bone,o.n):null;};}
   // ---------- Szenen ----------
@@ -35,7 +35,7 @@ async function boot(){
   function duell(){alleFrei();figs=looks.map(anziehen);match=createMatch(figs.map(f=>f.rig),looks.map(d=>d.typ==='ritter'),Math.random,modus==='training'?[{hart:0},{hart:.5}]:[{hart:geg.macht},{hart:geg.haut}]);ai=createFencer(modus==='training'?koennen(.35,E.diff).ki:geg.ki);reset();klammer();
     $('#nameA').textContent=looks[0].name||'Du';$('#nameB').textContent=modus==='training'?'Übungsgegner':geg.n;punkte();hud();view(1);}
   function horde(){alleFrei();truppe={lv:1,b:bande(1)};const d=looks[0];figs=[anziehen(d)];
-    match=createHorde(figs[0].rig,d.typ==='ritter',{hart:koennen(.4,E.diff).macht/.78,denker:k=>createFencer(k),neu:(i,lv)=>{const frei=t=>alle.some(a=>a.typ===t&&!a.belegt),t=frei('ritter')&&(!frei('knecht')||['ritter','schwarz','orden'].includes(truppe.b.g)&&Math.random()<.6)?'ritter':'knecht',l=kaempfer(truppe.b,t);figs[i]=anziehen(l);const w=raeuberWerte(lv,E.diff);return {rig:figs[i].rig,plate:t==='ritter',hart:w.hart*(t==='ritter'?1.3:1),ki:w.ki};},frei:i=>{gibFrei(figs[i]);figs[i]=null;}});
+    match=createHorde(figs[0].rig,d.typ==='ritter',{hart:koennen(.4,E.diff).macht/.78,denker:k=>createFencer(k),abtrennen:()=>!!E.ab&&E.blut>0,neu:(i,lv)=>{const frei=t=>alle.some(a=>a.typ===t&&!a.belegt),t=frei('ritter')&&(!frei('knecht')||['ritter','schwarz','orden'].includes(truppe.b.g)&&Math.random()<.6)?'ritter':'knecht',l=kaempfer(truppe.b,t);figs[i]=anziehen(l);const w=raeuberWerte(lv,E.diff);return {rig:figs[i].rig,plate:t==='ritter',hart:w.hart*(t==='ritter'?1.3:1),ki:w.ki};},frei:i=>{gibFrei(figs[i]);figs[i]=null;}});
     reset();klammer();$('#nameA').textContent=d.name||'Du';punkte();hud();view(1);}
   const ansage=(t,s=1.3)=>{$('#msg').textContent=t;msgT=s;$('#msg').classList.remove('s');void $('#msg').offsetWidth;$('#msg').classList.add('s');};
   const punkte=()=>{for(const [i,n] of ['A','B'].entries())$('#punkte'+n).innerHTML=modus==='liga'?[0,1].map(k=>`<s class="${runde[i]>k?'an':''}"></s>`).join(''):'';};
@@ -45,7 +45,7 @@ async function boot(){
     else if(m==='massaker')weg=vs(ich,'Alle gegen dich',bestes()?'Deine beste Welle: '+bestes():'Sie kommen von links und rechts.','Massaker');
     else {looks[1]=zufall('');weg=vs(ich,'Übungsgegner','Du verlierst kein Blut. Probier alles aus.','Training');}
     document.body.classList.add('spielt');$('#menu').hidden=true;$('#ed').hidden=true;ctl.clear();await warten(60);
-    try{modus=m;if(m==='massaker'){horde();for(const [t,n] of [['knecht',5],['ritter',2]])while(alle.filter(a=>a.typ===t).length<n){const f=anziehen(kaempfer(bande(3),t));f.sync(match.F[0],0);await warten(0);}for(const a of alle)if(a.fig!==figs[0]){scene.render();gibFrei(a.fig);}}else duell();clock.reset();frame(0);await Promise.race([Promise.all([scene.whenReadyAsync(),warten(1250)]),warten(3500)]);}finally{start.an=false;clock.reset();run=true;}
+    try{modus=m;if(m==='massaker'){horde();for(const [t,n] of [['knecht',6],['ritter',2]])while(alle.filter(a=>a.typ===t).length<n){const f=anziehen(kaempfer(bande(3),t));f.sync(match.F[0],0);await warten(0);}for(const a of alle)if(a.fig!==figs[0]){scene.render();gibFrei(a.fig);}if(E.ab)await Promise.all(alle.filter(a=>a.fig!==figs[0]).map(a=>a.fig.vorbereiten()));}else duell();clock.reset();frame(0);await Promise.race([Promise.all([scene.whenReadyAsync(),warten(1250)]),warten(3500)]);}finally{start.an=false;clock.reset();run=true;}
     weg();if(m==='massaker')los=true;else rundeLos();$('#trainer').hidden=m!=='training';sound.trommeln(.35);void neuTon;}
   function zumMenue(){modus='menue';blick={art:'menue'};document.body.classList.remove('spielt','aus','pause');$('#ende').hidden=true;$('#ed').hidden=true;$('#menu').hidden=false;$('#trainer').hidden=true;run=true;los=true;ansageWeg();ctl.clear();sound.trommeln(.22);schau();match.F[0].yaw=.25;auffrischen();}
   const ansageWeg=()=>{msgT=0;$('#msg').classList.remove('s');};
@@ -60,9 +60,9 @@ async function boot(){
   const meldung=e=>melde((e.who?'Treffer: ':'Du bist verletzt: ')+ZONES[e.zone].text+' ('+(e.kind==='stich'?'Stich':'Schnitt')+(e.depth>.75?', tief':'')+')',!!e.who);
   const pan=p=>clamp((p[0]-(camT?.[0]??0))*.22,-.65,.65);
   function events(ev){const bm=blutMenge(),spr=(p,d,n,...r)=>{if(bm)fx.spray(p,d,Math.max(1,n*bm|0),...r);};for(const e of ev){
-    if(e.type==='weg'){dust(e.at,14);drips=drips.filter(d=>d.f.gezaehlt!==true||d.f.wegT<4.5);continue;}
+    if(e.type==='weg'){dust(e.at,14);stuempfe=stuempfe.filter(q=>figs[e.who]!==null&&q.f.wegT!==undefined&&q.f.wegT<4.5||!q.f.body.down);drips=drips.filter(d=>d.f.gezaehlt!==true||d.f.wegT<4.5);continue;}
     if(e.type==='welle'){if(truppe.lv!==e.lv)truppe={lv:e.lv,b:bande(e.lv)};ansage('Welle '+e.lv);melde(truppe.b.n,true,2);sound.los();continue;}if(e.type==='geschafft'){ansage('Welle '+e.lv+' geschafft',1.6);setBestes(e.lv);melde('Du verbindest deine Wunden.',true,2.4);for(const p of document.querySelectorAll('#koerperA path'))p.removeAttribute('style');for(const w of match.F[0].body.wounds)koerper(0,w.zone);continue;}
-    if(e.type==='auftritt'){klammern(match.F[e.who],figs[e.who]);atemT[e.who]=1;continue;}if(e.type==='besiegt'){melde(match.besiegt+' besiegt',true,1.2);continue;}
+    if(e.type==='auftritt'){klammern(match.F[e.who],figs[e.who]);atemT[e.who]=1;continue;}if(e.type==='besiegt'){if(!Object.keys(match.F[e.who]?.ab??{}).length)melde(match.besiegt+' besiegt',true,1.2);continue;}
     const f=match.F[e.who??e.by??0];if(!f)continue;const at=e.at??e.point??[f.p[0],1.2,0],pn=pan(at),selbst=e.who===0;
     if(e.type==='schwung')sound.schwung(pn,f.plate,e.heavy,e.stich);
     else if(e.type==='schritt'){if(kampf())sound.schritt(pn,f.plate,e.drag,e.v);if(e.v>1.8)dust(e.at,2);}
@@ -73,11 +73,18 @@ async function boot(){
       if(cut)for(const u of [-.7,0,.7])spr(add(p,f.dirFromBind(o.bone,mul(o.line,u))),add(mul(n,.6),mul(e.swing,1.1)),4+7*e.depth,2.3,.35);else spr(p,add(n,[0,.15,0]),9+12*e.depth,1.3,.55);
       if(bm)figs[e.by].bloodSword(e.depth);sound.wunde(pn,{kind:e.kind,part:e.part,depth:e.depth,plate:f.plate,tot:f.body.down});
       const hz=match.horde?.6:1,letzter=f.body.down&&(!match.horde||selbst||match.rest()===0);if(letzter){slowT=.75;slowZ=.2;finale=1;}else if(E.stop&&(e.heavy||!cut)){slowT=.16*hz;slowZ=.35;}punch=(e.heavy||!cut?1:.45)*hz;shake=Math.max(shake,.7+.5*e.depth);drips.push({f,o,t:0});koerper(e.who,e.zone);if(!match.horde||selbst)meldung(e);if(selbst){rot=.55;navigator.vibrate?.(40);}}
+    else if(e.type==='ab'){const fig=figs[e.who],T=fig.trennen(f,e,e.teil);if(T){const S=e.teil.endsWith('L')?'linkes':'rechtes',S2=e.teil.endsWith('L')?'linker':'rechter';stuempfe.push({f,fig,T,t:0,z:0,spur:null});spr(T.a,add(mul(e.swing,1.6),[0,.5,0]),34,3.2,.55,1.25);spr(T.a,add(mul(e.dir,1.2),[0,.8,0]),16,2.4,.7,1.1);
+      sound.ab(pn,f.plate);punch=1;shake=Math.max(shake,1.7);slowT=.10;slowZ=.5;navigator.vibrate?.(60);melde(e.teil.startsWith('bein')?'Gegner: '+S+' Bein ab':'Gegner: '+S2+' Arm ab',true,1.8);}}
     else if(e.type==='gezogen'){const o=e.hit.fig,g=match.F[e.hit.who];if(o&&g){spr(g.fromBind(o.bone,o.pos),add(g.dirFromBind(o.bone,o.n),[0,.3,0]),14+18*o.depth*(o.part==='hals'?2:1),o.part==='hals'?2.6:1.9,.4,1.1);sound.raus(pn);}}
     else if(e.type==='sterben')sound.tod(pn,f.plate,f.dying?.zone==='hals');
     else if(e.type==='ergibt')sound.stoss(pn,f.plate);
     else if(e.type==='aufschlag'){sound.sturz(pn,f.plate);dust(at,12);shake=Math.max(shake,.8);f.pool=.01;}}}
-  function bluten(dt){const bm=blutMenge();for(const d of drips){const f=d.f;d.t-=dt;if(bm&&d.t<=0&&d.o.age<40&&!f.dead){const hals=d.o.part==='hals',p=f.fromBind(d.o.bone,d.o.pos),n=f.dirFromBind(d.o.bone,d.o.n),tief=d.o.part==='schenkel'&&d.o.depth>.7&&d.o.age<6;
+  // Stümpfe: Blut stößt im Herzschlag heraus, wird schwächer, beim Kriechen bleibt eine Spur
+  let stuempfe=[];function stumpfBlut(dt){const bm=blutMenge();for(const q of stuempfe){const {f,fig,T}=q;if(!T.ort)continue;q.t+=dt;const kraft=f.body.down?Math.max(0,.35-(q.tot=(q.tot??0)+dt)*.12):clamp(f.body.blood/60,.25,1);q.z-=dt;
+      if(bm&&kraft>.02&&q.z<=0){const stoss=Math.max(0,Math.sin(q.t*8.2))**2;q.z=.032/bm;if(stoss>.12){const auf=T.ort[1]>.3?.12:.35;fx.spray(T.ort,add(mul(T.richtung,1),[0,auf,0]),1+2*stoss*kraft|0,(.7+2.3*stoss)*kraft+.2,.26,.95);}}
+      if(bm&&T.ort[1]<.42&&(!q.spur||len(sub([T.ort[0],0,T.ort[2]],q.spur))>.085)&&kraft>.05){q.spur=[T.ort[0],0,T.ort[2]];fx.splat(T.ort[0]+(Math.random()-.5)*.05,T.ort[2]+(Math.random()-.5)*.06,(.055+.075*Math.random())*(.7+.5*kraft),.3);}
+      if(f.alive&&(q.ton=(q.ton??1.1)-dt)<0){q.ton=1.7+Math.random()*1.4;sound.qual(pan(T.ort),f.plate);}}}
+  function bluten(dt){stumpfBlut(dt);const bm=blutMenge();for(const d of drips){const f=d.f;d.t-=dt;if(bm&&d.t<=0&&d.o.age<40&&!f.dead&&!f.ab[(/schenkel|wade/.test(d.o.zone)?'bein':/arm/.test(d.o.zone)?'arm':'x')+d.o.zone.slice(-1)]){const hals=d.o.part==='hals',p=f.fromBind(d.o.bone,d.o.pos),n=f.dirFromBind(d.o.bone,d.o.n),tief=d.o.part==='schenkel'&&d.o.depth>.7&&d.o.age<6;
         d.t=(hals?.08:tief?.12:.16+d.o.age*.06)/bm;fx.spray(p,add(mul(n,hals||tief?1:.5),[0,hals?.25:-.2,0]),hals?3:1+(d.o.age<2),hals?1.7*(.5+.6*Math.abs(Math.sin(f.time*4.4))):tief?.9:.45,.3,hals?1.1:.9);if(Math.random()<.07)sound.tropf(pan(p));}}
     match.F.forEach((f,i)=>{if(!f)return;if(f.pool&&f.falls){f.pool+=dt;const w=figs[i].wounds.filter(o=>o.kind!=='platte');if(bm&&!f.pooled&&f.pool>.7&&w.length){f.pooled=true;for(const o of w.slice(-5)){const p=f.fromBind(o.bone,o.pos);fx.splat(p[0],p[2],(.2+.15*o.depth+(o.part==='hals'?.15:0))*Math.min(1.4,.6+.4*bm),.07);}}}
       atemT[i]=(atemT[i]??0)-dt;const e=f.fx;if(atemT[i]<=0&&f.alive){const a=clamp((100-f.stam)/70)+e.lung*1.4+e.weak;atemT[i]=1.15-.45*clamp(a/2);f.ein=!f.ein;if(a>.4)sound.atem(pan(f.p),f.plate,a,f.ein);}
@@ -112,7 +119,7 @@ async function boot(){
   const frame=dtR=>{const dt=clock.zeit(dtR);slowT-=dt;slow=mix(slow,slowT>0?slowZ:1,damp(slowT>0?34:12,dt));const h0=dt*slow*(match.schau?1:E.tempo);meldT-=dt;$('#meldung').style.opacity=clamp(meldT*3);
     if(vorlauf>0&&(vorlauf-=dt)<=0){los=true;ansage('Kampf!',.8);}
     clock.advance(h0,h=>{events(match.step(h,match.schau?[]:match.horde?[command()]:[command(),gegnerDenkt(h)]));bluten(h);});
-    match.F.forEach((f,i)=>{if(f&&figs[i])figs[i].sync(f,h0,E.blut>0);});fx.update(h0);sparks.update(h0);dust.update(h0);view(dt);hud();
+    match.F.forEach((f,i)=>{if(f&&figs[i]){figs[i].sync(f,h0,E.blut>0);for(const a of figs[i].teileTick(f,h0)){sound.teil(pan(a.at),a.w);if(blutMenge()){fx.splat(a.at[0],a.at[2],.07+.09*a.w,.2);fx.spray(a.at,[0,1,0],3+6*a.w|0,1.2,.8,.8);}}}});fx.update(h0);sparks.update(h0);dust.update(h0);view(dt);hud();
     if(!match.schau&&match.winner!==null&&!ended&&match.t-match.endT>(modus==='liga'&&runde[Math.max(0,match.winner)]>0||modus==='massaker'?3.2:2.5))zuEnde();};
   // ---------- Einstellungen anwenden ----------
   let grund=1,fest=0;beiAenderung(k=>{sound.mix(E);const r=document.documentElement.style;r.setProperty('--ks',E.ks);r.setProperty('--ko',E.ko);if(!k||k==='q'){const q=QS[E.q];grund=1/Math.min(globalThis.devicePixelRatio||1,q.pr);engine.setHardwareScalingLevel(grund);fest=0;stage.sun.shadowEnabled=q.sh>0;if(q.sh)stage.shadow.mapSize=q.sh;}if(k==='diff')auffrischen();});
