@@ -102,7 +102,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     if(f.alive)f.stam=Math.min(100,f.stam+dt*(f.guard?7:f.act?5:24)*(f.rand?1.5:1)*e.breath);
     if(f.dying)f.dying.t+=dt;
     const to=sub(opp.p,f.p),d=f.dz=Math.hypot(to[0],to[2]);
-    if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
+    if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,cmd.blick??Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
     let v=[0,0,0],hart=false;const a=f.act;
     f.guard=!!cmd.guard&&f.alive&&!a&&f.hasSword&&f.stam>3&&f.knieT<=0;f.guardT=f.guard?f.guardT+dt:0;
     if(a){a.t+=dt;
@@ -123,11 +123,13 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
       }else if(a.k==='weg'&&a.durch){hart=true;const q=clamp(a.t/.46)*Math.PI;v=add(mul(a.d,a.v*Math.sin(q)),mul(a.quer,Math.cos(q)));if(a.t>.5)f.act=null;}
       else if(a.k==='weg'){hart=true;v=mul(a.d,4.6*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
       else if(a.t>a.dur)f.act=null;
-    }else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([0,0,clamp(cmd.mz||0,-1,1)*(plate?1.95:2.2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
+    }else if(f.alive&&!f.won&&f.knieT<=0&&cmd.welt){const vor=dot(cmd.welt,fwd());v=mul(cmd.welt,(plate?1.95:2.2)*e.speed*(cmd.rennt?1.75:f.guard?.5:1)*(e.kneel?.3:1)*(vor<-.3?.85:1));}
+    else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([(cmd.mx||0)*1.7*e.speed*(e.kneel?.3:1),0,clamp(cmd.mz||0,-1,1)*(plate?1.95:2.2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
     if(f.kriecht)v=f.alive&&f.kr.t>.9?mul(fwd(),.50*clamp(f.body.blood/40,.25,1)*Math.max(0,Math.sin(f.kr.ph*2))):[0,0,0];
     f.vel=lerp(f.vel,v,damp(hart?28:9,dt));f.push=mul(f.push,Math.exp(-4.2*dt));
     if(!f.rag)f.p=mad(mad(f.p,f.vel,dt),f.push,dt);
-    f.p=[clamp(f.p[0],-f.grenze,f.grenze),0,f.rag?f.p[2]:f.lane+(f.p[2]-f.lane)*Math.exp(-3*dt)];
+    if(f.frei)f.p=[clamp(f.p[0],f.frei[0],f.frei[1]),0,clamp(f.p[2],f.frei[2],f.frei[3])];
+    else f.p=[clamp(f.p[0],-f.grenze,f.grenze),0,f.rag?f.p[2]:f.lane+(f.p[2]-f.lane)*Math.exp(-3*dt)];
     f.animate(dt,cmd,opp);};
   // ---------- Animation ----------
   const zielHaltung=(e,weak,opp)=>{const a=f.act,t=f.time,g={...GUARD};

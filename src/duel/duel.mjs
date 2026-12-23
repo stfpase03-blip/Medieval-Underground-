@@ -17,7 +17,7 @@ export function createKern(m,rnd=Math.random){const F=m.F;
     else {D.daze(dir,1.1);m.ev.push({type:'parade',at,by:j,broken:true});}};
   const treffer=(A,D,a,c,dir,swing,i,j)=>{a.hit=true;const kind=a.k==='stich'?'stich':'schnitt',open=D.openT>0||!!D.act?.angriff;
     let depth=kind==='stich'?clamp(.55+(c.rest-.05)*1.4,.5,1):clamp(a.m.depth*(.85+.35*rnd())*(a.frisch??1),.3,1);
-    const res=resolveHit({plate:D.plate,zone:c.zone,kind,depth,open,roll:rnd(),heavy:a.m.heavy}),into=D.p[0]>A.p[0]?[1,0,0]:[-1,0,0],stoss=kind==='stich'?dir:norm(add(into,mul(swing,.5)));
+    const res=resolveHit({plate:D.plate,zone:c.zone,kind,depth,open,roll:rnd(),heavy:a.m.heavy}),into=D.frei?norm([D.p[0]-A.p[0],0,D.p[2]-A.p[2]+1e-6]):D.p[0]>A.p[0]?[1,0,0]:[-1,0,0],stoss=kind==='stich'?dir:norm(add(into,mul(swing,.5)));
     const w={who:j,by:i,zone:c.zone,part:part(c.zone),bone:c.bone,point:c.point,dir:stoss,swing,heavy:!!a.m.heavy,bind:D.toBind(c.bone,c.point),bindDir:D.dirToBind(c.bone,kind==='stich'?dir:into),bindSwing:D.dirToBind(c.bone,swing)};
     if(res.kind==='platte'){m.ev.push({type:'platte',...w,kind:'platte',depth,stich:kind==='stich',w:{...w,kind:'platte',depth}});D.stam=Math.max(0,D.stam-(a.m.heavy?16:9));D.stopT=.03;A.stopT=.05;
       if(kind==='stich'){a.t=9;A.sp.armR.v=add(A.sp.armR.v,add(mul(A.left(),1.8*(rnd()<.5?-1:1)),[0,1.1,0]));}
@@ -35,7 +35,7 @@ export function createKern(m,rnd=Math.random){const F=m.F;
       D.daze(vor,deckung?1.5:.9);D.push=mad(D.push,vor,D.plate?1.7:2.5);D.openT=Math.max(D.openT,deckung?1.05:.55);D.guardT=0;D.body={...D.body,blood:Math.max(1,D.body.blood-2)};m.ev.push({type:'tritt',at,by:i,who:j0(z),deckung,dir:vor});return;}
     const Z=ziele.filter(j=>F[j]&&!F[j].rag&&!F[j].act?.durch&&!a.schon?.has(j)).map(j=>({j,D:F[j],caps:F[j].capsules()}));if(!Z.length)return;const n=a.clip?9:1,vt=sub(mad(neu.p,neu.dir,BLADE),mad(alt.p,alt.dir,BLADE)),swing=len(vt)>1e-4?norm(vt):A.fwd();
     for(let q=1;q<=n;q++)for(const {j,D,caps} of Z){const u=q/n,p=lerp(alt.p,neu.p,u),dir=norm(lerp(alt.dir,neu.dir,u)),tip=mad(p,dir,BLADE),c=bladeContact(caps,p,dir);
-      if(D.guard&&D.guardT>.03){const nah=c||a.k==='stich'&&len(sub(tip,D.pose.torso.mid))<.5||Math.abs(tip[0]-D.p[0])<.42&&tip[1]>.4&&tip[1]<2;if(nah){parade(A,D,a,D.sword?lerp(mad(p,dir,BLADE*.7),mad(D.sword.p,D.sword.dir,BLADE*.45),.6):tip,a.k==='stich'?dir:norm(add(A.fwd(),mul(swing,.3))),i,j);return;}}
+      if(D.guard&&D.guardT>.03){const nah=c||a.k==='stich'&&len(sub(tip,D.pose.torso.mid))<.5||(D.frei?Math.hypot(tip[0]-D.p[0],tip[2]-D.p[2])<.5:Math.abs(tip[0]-D.p[0])<.42)&&tip[1]>.4&&tip[1]<2;if(nah){parade(A,D,a,D.sword?lerp(mad(p,dir,BLADE*.7),mad(D.sword.p,D.sword.dir,BLADE*.45),.6):tip,a.k==='stich'?dir:norm(add(A.fwd(),mul(swing,.3))),i,j);return;}}
       if(!c||a.k==='stich'&&c.rest<.05)continue;
       if(a.aim==='hals'&&/schulter|brust/.test(c.zone)&&Math.abs(c.point[1]-D.pose.pos.neck[1])<.13){c.zone='hals';c.bone='neck';}
       treffer(A,D,a,c,dir,norm(orth(swing,dir)),i,j);
@@ -50,7 +50,7 @@ export function createMatch(rigs,armour,rnd=Math.random,opt=[{},{}]){
   const F=[createFighter(rigs[0],{plate:armour[0],p:[-1.5,0],yaw:Math.PI/2,grenze:FELD.duell,seed:3+rnd()*1e4|0,...opt[0]}),createFighter(rigs[1],{plate:armour[1],p:[1.5,0],yaw:-Math.PI/2,grenze:FELD.duell,seed:9+rnd()*1e4|0,...opt[1]})];
   const m={F,winner:null,ev:[],t:0},hit=createKern(m,rnd);
   m.step=(dt,cmds)=>{m.t+=dt;m.ev=[];
-    amRand(F[0],F[1]);amRand(F[1],F[0]);F[0].update(dt,cmds[0],F[1]);F[1].update(dt,cmds[1],F[0]);
+    if(!m.frei){amRand(F[0],F[1]);amRand(F[1],F[0]);}F[0].update(dt,cmds[0],F[1]);F[1].update(dt,cmds[1],F[0]);
     if(!F[0].rag&&!F[1].rag)trennen(F[0],F[1]);
     hit(0,[1]);hit(1,[0]);
     F.forEach((f,i)=>{for(const e of f.ev)m.ev.push({...e,who:e.who??i});});

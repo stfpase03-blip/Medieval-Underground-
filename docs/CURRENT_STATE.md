@@ -50,4 +50,8 @@ Plan des Besitzers: Ritter rettet die Prinzessin durch mehrere Welten mit eigene
 ## 0.13 – Größere Karte, kein Feststecken am Rand
 Duell/Training ±12 m (vorher 5,4), Massaker Spieler ±10 (4,2), Gegner ±15,4 (`FELD` in duel.mjs). Dorf nach beiden Seiten verlängert: Endhäuser 11 m nach außen, je Seite eine Hauskopie im selben Netz (village() in stage.mjs), mehr Wiese, Bäume, Büsche.
 Am Rand (`amRand`, f.rand): Stöße nach außen gehen an den Angreifer zurück, 1,5-fache Erholung, 2× vor = am Gegner vorbeischlüpfen (kostet keine Kraft, auch kurz nach einem Treffer, kurz unverwundbar). Gegner nutzen das auch; Hinweis im Kampf. Gemessen, Start am Rand mit wenig Kraft (KI gegen KI, 160 Kämpfe): vorher 20 befreit (im Schnitt nach 18,5 s), jetzt fast alle (nach rund 3 s).
-Idee des Besitzers, noch nicht entschieden: Verfolgerkamera von hinten mit freier Bewegung.
+
+
+## 0.14 – Testmodus „Von hinten“
+Eigene Kachel, Modus `frei` (src/duel/frei.mjs): Kamera schräg über der Schulter, freie Bewegung auf dem Platz (PLATZ), Blick immer zum Gegner, Rennen ab 3,4 m Abstand, 2× tippen in eine Richtung = ausweichen, Schläge je Richtung in `readFrei`. Gegner umkreist (createKreiser) und weicht seitlich aus. Schalter in den gemeinsamen Modulen ist `f.frei`/`m.frei`; Liga, Training, Massaker und Story laufen unverändert. Zufälliger Gegner, zählt nicht für die Liga. 66 Tests bestanden, quer und hoch in Chrome mit nachgestellten Berührungen gespielt; echtes iPhone offen.
+Entscheidung des Besitzers steht aus: Kamera von hinten für die Story (Welt 1) übernehmen oder Seitenansicht behalten.

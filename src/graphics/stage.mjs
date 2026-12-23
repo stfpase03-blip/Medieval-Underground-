@@ -66,5 +66,6 @@ export function createStage(B,canvas,base='./assets/'){
         if(A.position.length/3===n)m.setVerticesData('position',new Float32Array(A.position));else {for(const a in A)m.setVerticesData(a,new Float32Array(A[a]),false,m.getVertexBuffer(a).getSize());m.setIndices(I);}}
       for(const m of r.meshes){m.isPickable=false;if(!m.getTotalVertices?.())continue;backen(m);const x=m.material;x.unlit=true;x.backFaceCulling=true;for(const t of x.getActiveTextures())t.anisotropicFilteringLevel=8;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;}
       const inn=flach('innen',[.045,.025,.016]);for(const [x,z,ry,w,d] of [[-9.6,-9.4,.38,3,4],[8.8,-10.6,-.42,3,4],[-1.6,-19,.1,3,3],[28,3,-Math.PI/2+.15,3,4],[-29,4,Math.PI/2-.2,3,3],[21.9,-9.4,.38,3,4],[-21.8,-10.6,-.42,3,4],[6,18,Math.PI+.2,3,4],[-7,17,Math.PI-.25,3,3]]){const q=B.MeshBuilder.CreateBox('innen',{width:w*2-.8,height:5.6,depth:d*2-.8},s);q.position.set(x,2.9,z);q.rotation.y=ry;q.material=inn;q.isPickable=false;}},
+    schattenWeite(w){if(Math.abs(sun.orthoRight-w)<.05)return;sun.orthoLeft=sun.orthoBottom=-w;sun.orthoRight=sun.orthoTop=w;sun.forceProjectionMatrixCompute?.();},
     frame(cx,cz,dt=0){t+=dt;dm.setFloat('zeit',t);sun.position.set(cx-sun.direction.x*13,-sun.direction.y*13,cz-sun.direction.z*13);}};
 }
