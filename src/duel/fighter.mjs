@@ -102,8 +102,8 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     if(f.alive)f.stam=Math.min(100,f.stam+dt*(f.guard?7:f.act?5:24)*(f.rand?1.5:1)*e.breath);
     if(f.dying)f.dying.t+=dt;
     const to=sub(opp.p,f.p),d=f.dz=Math.hypot(to[0],to[2]);
-    if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,cmd.blick??Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
-    let v=[0,0,0],hart=false;const a=f.act;
+    if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,cmd.blick??Math.atan2(to[0],to[2]))*damp(f.act?.angriff?(f.frei?f.act.phase==='aus'?3.4:.9:4):f.act?.durch?9:9,dt);
+    let v=[0,0,0],hart=false;const a=f.act;f.rennt=!!cmd.rennt&&f.alive&&!a&&f.knieT<=0&&!f.fx.kneel;f.rw=mix(f.rw??0,f.rennt?1:0,damp(9,dt));
     f.guard=!!cmd.guard&&f.alive&&!a&&f.hasSword&&f.stam>3&&f.knieT<=0;f.guardT=f.guard?f.guardT+dt:0;
     if(a){a.t+=dt;
       if(a.clip){const m=a.m;
@@ -121,7 +121,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
         if(a.phase==='zurueck'){f.openT=Math.max(f.openT,.05);if(a.pull&&!a.pulled){a.pulled=true;f.ev.push({type:'gezogen',hit:a.pull});}if(f.buf&&a.t>sE+ST.h+.12)f.start('schlag2',f.buf.aim,true);}
         if(f.act===a&&a.t>sE+ST.h+ST.r*a.sp)f.act=null;
       }else if(a.k==='weg'&&a.durch){hart=true;const q=clamp(a.t/.46)*Math.PI;v=add(mul(a.d,a.v*Math.sin(q)),mul(a.quer,Math.cos(q)));if(a.t>.5)f.act=null;}
-      else if(a.k==='weg'){hart=true;v=mul(a.d,4.6*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
+      else if(a.k==='weg'){hart=true;v=mul(a.d,(f.frei?6.2:4.6)*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
       else if(a.t>a.dur)f.act=null;
     }else if(f.alive&&!f.won&&f.knieT<=0&&cmd.welt){const vor=dot(cmd.welt,fwd());v=mul(cmd.welt,(plate?1.95:2.2)*e.speed*(cmd.rennt?1.75:f.guard?.5:1)*(e.kneel?.3:1)*(vor<-.3?.85:1));}
     else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([(cmd.mx||0)*1.7*e.speed*(e.kneel?.3:1),0,clamp(cmd.mz||0,-1,1)*(plate?1.95:2.2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
@@ -158,6 +158,9 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     if(f.dying?.ergibt){const q=smooth(f.dying.t/.6);Object.assign(g,{hilt:[-.3,.8,.22],pitch:.12+.12*q,head:.35*q,crouch:.1+.36*q,twist:0,hips:0,rate:7});}
     else if(f.dying){const q=smooth(f.dying.t/.55);Object.assign(g,{hilt:[-.3,.8-.25*q,.22],dir:[-.1,-.35,.9],pitch:.25+.3*q,head:.5*q+.2,crouch:.1+.36*q,twist:-.05,hips:-.05,rate:8});}
     if(e.kneel&&!f.dying){g.crouch=.4;g.pitch+=.08;}
+    if(f.rw>.02&&!f.dying){const q=f.rw;g.pitch=mix(g.pitch,.36,q);g.head=mix(g.head,-.06,q);g.twist=mix(g.twist,.16*Math.sin(f.gait*1.05),q);g.hips=mix(g.hips,-.10*Math.sin(f.gait*1.05),q);g.crouch=mix(g.crouch,.10,q);g.hilt=lerp(g.hilt,[-.36,.90,-.02-.14*Math.sin(f.gait*1.05)],q);g.dir=lerp(g.dir,[-.14,-.12,.98],q);}
+    if(f.droht&&!a)Object.assign(g,{hilt:[-.38,1.36,-.02],dir:[-.25,.85,-.35],twist:-.55,hips:-.45,pitch:.02,rate:13});
+    if(f.frei&&a?.k==='weg'){g.crouch+=.17*Math.sin(clamp(a.t/.34)*Math.PI);g.hilt=[-.30,1.0,.24];}
     if(f.szene){const c0=g.crouch;Object.assign(g,f.szene);if(f.szene.kniet)g.crouch=Math.max(g.crouch,c0);}
     return g;};
   const schritte=(dt,e,mv,speed,kn,weak)=>{const a=f.act,lunge=a?.k==='stich'&&(a.phase==='stoss'||a.phase==='halt'),kl=f.dying||e.kneel;
@@ -166,9 +169,10 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
       if(lunge)h=S==='L'?[.15,0,.52]:[-.16,0,-.38];
       if(kn){const hinten=kl||f.knieS===S;h=[S==='L'?.14:-.14,0,hinten?(S==='L'?-.36:-.4):.24];}
       if((f.won||f.szene)&&!kn)h=[h[0]*(f.szene?.75:.9),0,h[2]*.35];
+      if(f.rw>.3&&!kn)h=[h[0]*mix(1,.5,f.rw),0,h[2]*mix(1,.12,f.rw)];
       const target=toW(h,mad(f.p,mv,.16)),drift=len(sub([target[0],0,target[2]],[l.at[0],0,l.at[2]]));
-      if(l.t>=1&&O.t>=(speed>1.7?.6:.98)&&drift>(speed>.25||lunge?.13:.2)){l.from=l.at.slice();l.t=0;l.dur=clamp(.33-.07*speed,.15,.32)*(1+.35*inj)*(1+.3*weak);l.h=(.06+.035*speed)*(1-.75*inj);}
-      if(l.t<1){l.t=Math.min(1,l.t+dt/l.dur);const q=smooth(l.t),z=mad(target,mv,l.dur*(1-l.t)*.5);l.at=lerp(l.from,z,q);l.at[1]=Math.sin(Math.PI*l.t)*l.h;l.pitch=Math.sin(Math.PI*l.t)*.35*(l.t<.5?1:-.6);
+      if(l.t>=1&&O.t>=(speed>1.7?.6:.98)&&drift>(speed>.25||lunge?.13:.2)){l.from=l.at.slice();l.t=0;l.dur=(f.rw>.5?.235:clamp(.33-.07*speed,.15,.32))*(1+.35*inj)*(1+.3*weak);l.h=(f.rw>.5?.20:.06+.035*speed)*(1-.75*inj);}
+      if(l.t<1){l.t=Math.min(1,l.t+dt/l.dur);const q=smooth(l.t),z=mad(target,mv,l.dur*(1-l.t)*.5);l.at=lerp(l.from,z,q);l.at[1]=Math.sin(Math.PI*l.t)*l.h;l.pitch=Math.sin(Math.PI*l.t)*(.35+.55*(f.rw??0))*(l.t<.5?1:-.6);
         if(l.t>=1){l.at[1]=0;l.pitch=0;f.ev.push({type:'schritt',at:l.at.slice(),v:speed,drag:inj});}}
       l.yaw+=turn(l.yaw,f.yaw+(S==='L'?.06:-.62)*(f.won||f.szene?.4:1))*damp(l.t<1?16:2,dt);}};
   const clipFuesse=(dt,e)=>{const a=f.act,K=a.rec??a.m.clip,o=clipAt(K,a.u);
@@ -234,7 +238,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     // --- linke Hand: frei, an der Wunde oder schlaff ---
     let clW=0,clP=null;if(f.clutch){const zu=a?.angriff||f.guard;clP=f.clutchAt?.()??null;clW=zu||f.time>f.clutch.until||e.armL>=.5?0:1;if(f.time>f.clutch.until&&f.clutchW<.02)f.clutch=null;}
     f.clutchW=mix(f.clutchW,clP?clW:0,damp(8,dt));
-    const hang=f.szene?f.szene.hand:e.armL>=.5?[.03,-.5,.1]:f.dying?.ergibt?[.3,-.1,.34]:f.won||f.dying?[.14,-.47,.12]:a?.k==='stich'?[.36,.02,-.38]:a?.k==='weg'?[.42,-.12,.1]:[.27,-.27+.02*Math.sin(t*1.9),.24];
+    const hang=f.szene?f.szene.hand:f.rw>.4&&!f.dying?[.17,-.30,.10+.24*Math.sin(f.gait*1.05)]:e.armL>=.5?[.03,-.5,.1]:f.dying?.ergibt?[.3,-.1,.34]:f.won||f.dying?[.14,-.47,.12]:a?.k==='stich'?[.36,.02,-.38]:a?.k==='weg'?[.42,-.12,.1]:[.27,-.27+.02*Math.sin(t*1.9),.24];
     let lw=add(torso.shL,rotW(hang));f.lh=f.lh?lerp(f.lh,sub(lw,torso.shL),damp(10,dt)):sub(lw,torso.shL);lw=add(torso.shL,f.lh);
     if(Q&&e.armL<.5)lw=lerp(lw,toW(add(Q.hl,[0,0,.08])),W);
     let lF=norm(add(norm(sub(lw,torso.shL)),rotW([0,-.1,.35]))),lT=fwd();

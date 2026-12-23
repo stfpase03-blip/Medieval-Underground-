@@ -28,11 +28,12 @@
   <div class="seite rechts"><div><div class="nz"><b id="nameB"></b><span class="punkte" id="punkteB"></span></div><div class="leiste blut" aria-label="Blut"><i id="blutB"></i></div><div class="leiste kraft" aria-label="Kraft"><i id="kraftB"></i></div></div><svg class="koerper" id="koerperB" viewBox="4 0 40 65" aria-hidden="true"></svg></div>
   <div id="welle"></div>
 </div>
+<div id="warn" hidden aria-hidden="true"><b>!</b></div>
 <div id="meldung" role="status"></div><div id="msg" aria-live="polite"></div>
 <div id="trainer" hidden><span>Gegner</span><button data-t="steht" aria-pressed="true">Steht</button><button data-t="blockt" aria-pressed="false">Blockt</button><button data-t="kampf" aria-pressed="false">Kämpft</button><button data-t="heil">Heilen</button></div>
 <div id="steuerung">
   <div id="pad" aria-label="Steuerkreuz"><svg viewBox="0 0 150 150" aria-hidden="true"><path d="M75 9l9 12H66zM75 141l9-12H66zM9 75l12-9v18zM141 75l-12-9v18z"/></svg><i id="nub"></i></div>
-  <button id="schlag">Schlag</button><button id="block">Block</button>
+  <button id="schlag">Schlag</button><button id="weg">Weg</button><button id="block">Block</button>
 </div>
 <div id="menu" hidden>
   <header class="mtop"><div class="logo"><b>Medieval</b><span>Underground</span></div>
@@ -55,7 +56,7 @@
   <div id="kap" hidden><h2></h2><p>Welt 1 ist noch in Arbeit.</p><div><button class="btn" id="synoch">Nochmal ansehen</button><button class="btn m" id="syzu">Menü</button></div></div></div>
 <div id="help" hidden><div class="pin"><h2>Steuerung</h2>
   <dl><dt>Schlag</dt><dd>Mehrmals tippen: Schlagfolge</dd><dt>Vor + Schlag</dt><dd>Stich</dd><dt>Zurück + Schlag</dt><dd>Weiter Hieb</dd><dt>Hoch + Schlag</dt><dd>Auf den Hals</dd><dt>Runter + Schlag</dt><dd>Aufs Bein</dd><dt>Block</dt><dd>Halten. Kurz vor dem Treffer: perfekte Abwehr</dd><dt>Block + Schlag</dt><dd>Tritt: bricht die Deckung</dd><dt>2× vor / zurück</dt><dd>Sprung. Am Rand: 2× vor schlüpft am Gegner vorbei</dd></dl>
-  <p class="hfrei"><b>Von hinten:</b> Steuerkreuz läuft frei. 2× in eine Richtung: ausweichen. Vor + Schlag: Stich. Links: Hals. Rechts: Bein. Zurück: weiter Hieb.</p>
+  <p class="hfrei"><b>Von hinten:</b> Steuerkreuz läuft frei. <b>Weg</b> oder 2× in eine Richtung: ausweichen. Weich zur Seite aus, wenn das rote Zeichen kommt, dann triffst du seine offene Seite. Dort hilft ihm kein Block. Vor + Schlag: Stich. Links: Hals. Rechts: Bein. Zurück: weiter Hieb.</p>
   <div class="row"><button class="btn m" id="hx">Zurück</button><button class="btn" id="st3">Einstellungen</button><button class="btn" id="hm" hidden>Menü</button></div></div></div>
 <div id="ende" hidden><h2></h2><p></p><div><button class="btn m" id="nochmal">Nochmal</button><button class="btn" id="zurueck">Menü</button></div></div>
 <div id="vs" hidden><div class="sd l"><small>Du</small><div class="vsn" id="vs1"></div></div><div class="vv">VS</div><div class="sd r"><small>Gegner</small><div class="vsn" id="vs2"></div></div><div class="md"><span id="vst"></span><b id="vsm"></b></div></div>

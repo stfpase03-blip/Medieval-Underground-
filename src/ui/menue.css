@@ -61,3 +61,8 @@ input.rg::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;ma
 
 .hin{margin:6px 0 0;font:500 12.5px/1.3 var(--text);color:var(--ink2)}
 .hfrei{display:none;margin:0;font:500 14px/1.45 var(--text)}[data-modus=frei] .hfrei{display:block}[data-modus=frei] #help dl{display:none}
+/* Modus „Von hinten“ */
+#weg{display:none;position:absolute;width:68px;height:68px;border-radius:50%;border:4px solid var(--creme);box-shadow:0 0 0 3px var(--holz);background:#5d6b33;font-size:16px;right:calc(max(18px,env(safe-area-inset-right)) + 104px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 106px);scale:var(--ks,1);transform-origin:100% 100%;opacity:var(--ko,1)}[data-modus=frei] #weg{display:block}#weg.an{transform:scale(.92);filter:brightness(1.3)}
+@media(orientation:landscape) and (max-height:480px){#weg{width:62px;height:62px;right:calc(max(18px,env(safe-area-inset-right)) + 98px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 98px)}}
+#warn{position:absolute;left:0;top:0;z-index:2;pointer-events:none;width:0;height:0}#warn b{position:absolute;left:-15px;top:-34px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e2231a;border:2px solid #fff;color:#fff;font:900 21px/1 var(--text);box-shadow:0 1px 6px #0008;animation:warnp .16s ease-out both}@keyframes warnp{from{transform:scale(1.8);opacity:0}}
+@media(min-aspect-ratio:1/1){[data-modus=frei] #meldung{top:auto;bottom:max(20px,env(safe-area-inset-bottom));left:25%;right:36%;font-size:18px}}
