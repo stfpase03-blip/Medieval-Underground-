@@ -1,4 +1,4 @@
-// Helme, Klingen und Hände aus einfachen, runden Formen.
+// Helme und Hände aus einfachen, runden Formen.
 export const lin=h=>[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
 export const farbe=(B,h)=>new B.Color3(...lin(h));
 export function stoffe(B,s,tag){const c={};return (k,h,metall=0,rau=.8)=>{const m=c[k]??=(()=>{const x=new B.PBRMaterial(tag+k,s);x.backFaceCulling=false;x.twoSidedLighting=true;return x;})();m.albedoColor=farbe(B,h);m.metallic=metall;m.roughness=rau;return m;};}
@@ -11,10 +11,6 @@ export function helmBauen(B,s,art,K,mat,L){const o=[],stahl=mat('helm',L.helmf??
     for(const q of [-1,1]){const b=add(B.MeshBuilder.CreateBox('schlitz',{width:K.rx*.72,height:.017,depth:.02},s),dunkel);b.position.set(q*K.rx*.46,a,v-.0065);b.rotation.y=q*.42;}
     const l=add(B.MeshBuilder.CreateBox('kreuz',{width:.016,height:t-y-.03,depth:.012},s),zier);l.position.set(0,(t+y)/2-.012,v+.002);for(const q of [-1,1]){const c=add(B.MeshBuilder.CreateBox('kreuz',{width:K.rx*.95,height:.014,depth:.012},s),zier);c.position.set(q*K.rx*.44,a+.021,v-.008);c.rotation.y=q*.42;}h=.02;}
   return {o,h};}
-// Klingen: halbe Breite w(u) und Versatz x(u) über die Länge
-const KL={ritter:{w:u=>u<.8?.052-.013*u:.0416*(1-u)/.2,x:()=>0},breit:{w:u=>u<.86?.066-.008*u:.059*(1-u)/.14,x:()=>0},falchion:{w:u=>u<.7?.036+.036*u:.0612*Math.sqrt(Math.max(0,(1-u)/.3)),x:u=>.02*Math.sin(u*2.2)},saebel:{w:u=>u<.8?.036-.006*u:.0312*(1-u)/.2,x:u=>-.105*u*u+.055*u},degen:{w:u=>.024*(1-u)**.35,x:()=>0}};
-export function klingeBauen(B,s,art,BLADE){const k=KL[art]??KL.ritter,P=[],I=[],N=[],n=26;for(let i=0;i<=n;i++){const u=i/n,w=Math.max(0,k.w(u)),c=k.x(u),y=u*BLADE,d=Math.min(.02,.3*w+.004)*(u>.99?0:1);P.push(c-w,y,0,c,y,d,c+w,y,0,c,y,-d);}
-  for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;I.push(a,b,a+4,b,b+4,a+4);}const m=new B.Mesh('klinge',s),v=new B.VertexData();v.positions=P;v.indices=I;B.VertexData.ComputeNormals(P,I,N);v.normals=N;v.applyToMesh(m);m.convertToFlatShadedMesh();return m;}
 // Hand aus gebogenen Fingern. Ursprung = Handgelenk, z = Finger, y = Daumenseite, x = Handfläche (rechts) – links gespiegelt.
 // faust: Finger umschließen den Griff, der genau durch GRIFF läuft (passt zu wristOf in fighter.mjs). Sonst lockere Hand.
 const AL=.45,GRIFF=.085;

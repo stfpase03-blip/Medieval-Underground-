@@ -12,7 +12,18 @@ export const MOVES={
   schlag2:{clip:'B',rec:'BR',hit:[.2,.31],h0:1.02,weg:.02,cost:11,depth:.62,next:'schlag3',ket:.36},
   schlag3:{clip:'C',hit:[.6,.72],h0:null,weg:1.5,cost:18,depth:.9,heavy:true,skip:.1},
   sturm:{clip:'D',rec:'BR',hit:[.2,.31],h0:1.0,weg:2.6,cost:20,depth:.75,heavy:true,end:.5},
-  stich:{cost:16,depth:.8,next:'schlag2'}};
+  stich:{cost:16,depth:.8,next:'schlag2'},
+  tritt:{clip:'T',hit:[.24,.40],h0:null,weg:.02,cost:12,depth:0,tritt:true,skip:.04,end:.78}};
+// Verschiedene Bewegungen für denselben Befehl. Nie zweimal hintereinander dieselbe.
+// Abwandlungen erben vom Grundschlag, was hier nicht steht.
+export const ARTEN={
+  schlag1:[{},{clip:'K',rec:null,nah:.42,hit:[.20,.29],h0:1.15,weg:.02,ket:.33,end:.50},{clip:'H1',rec:null,nah:.1,hit:[.28,.40],h0:.93,weg:.35,cost:12,depth:.62,ket:.44,skip:.05}],
+  'schlag1:bein':[{},{clip:'H3',rec:null,nah:.1,hit:[.21,.29],h0:.95,weg:.3,cost:13,depth:.64,ket:.34}],
+  schlag2:[{},{clip:'H2',rec:null,nah:.25,hit:[.27,.35],h0:1.25,weg:.3,cost:12,ket:.38},{clip:'K',rec:null,nah:.42,hit:[.20,.29],h0:1.15,weg:.02,ket:.33,end:.50}],
+  'schlag2:hals':[{clip:'S',rec:null,hit:[.19,.27],h0:.95,weg:.5,cost:13,depth:.7,ket:.36,end:.58},{h0:.8},{clip:'H2',rec:null,nah:.25,hit:[.27,.35],h0:.95,weg:.3,cost:12,ket:.38}],
+  schlag3:[{},{clip:'H4',hit:[.28,.38],h0:null,weg:.6,cost:19,depth:.95,skip:0,end:.74},{clip:'W',nah:.5,hit:[.44,.60],h0:1.1,weg:.02,cost:18,depth:.8,skip:.03,rund:true}],
+  sturm:[{},{clip:'H1',rec:null,nah:.1,hit:[.28,.40],h0:.93,weg:.35,cost:17,depth:.78,end:null}]};
+for(const k in ARTEN)ARTEN[k]=ARTEN[k].map((v,i)=>({...MOVES[k.split(':')[0]],...v,art:k+i}));
 const ST={w:.27,s:.12,h:.11,r:.4};
 const CH=[['rz',1],['hp',3],['hq',4],['cq',4],['nq',4],['hilt',3],['dir',3],['hl',3],['fl',3],['fr',3],['sl',1],['sr',1],['bl',4],['br',4]];
 export function clipAt(k,t){const c=CLIPS[k],x=clamp(t*c.fps,0,c.n-1),i=Math.min(c.n-2,x|0),u=x-i,a=c.f[i],b=c.f[i+1],o={};let j=0;
@@ -39,10 +50,10 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
   for(const s of ['L','R'])f.legs[s]={at:toW(home(s)),from:null,t:1,dur:.3,yaw:f.yaw,pitch:0};
   Object.assign(f,{toW,fwd,left});
   // ---------- Befehle ----------
-  f.start=(kind,aim='rumpf',chain=false)=>{const e=f.fx,m=MOVES[kind];
+  f.start=(kind,aim='rumpf',chain=false)=>{const e=f.fx;let m=MOVES[kind];if(!m)return false;{const P=ARTEN[kind+':'+aim]??ARTEN[kind];if(P){const Z=P.filter(v=>v.clip!==f.letzt&&(kind!=='sturm'||v.clip==='D'||(f.dz??9)<2.3));m=Z[Math.min(Z.length-1,rnd()*Z.length|0)]??P[0];}}
     if(!m||!f.alive||f.act&&!chain||!f.hasSword||e.kneel&&kind!=='stich'||f.knieT>.1||f.stam<m.cost*.5)return false;
     f.stam=Math.max(0,f.stam-m.cost*(plate?1.08:1));
-    f.act={k:kind,m,angriff:true,clip:!!m.clip,t:0,u:m.skip&&!chain?m.skip:0,aim,hit:false,frisch:.62+.38*clamp(f.stam/45),sp:1/(e.handling*(plate?.94:1)*(.62+.38*clamp(f.stam/45))),lunge:0,phase:'aus',ry:rnd()};f.clutch=null;f.buf=null;return true;};
+    f.act={k:kind,m,angriff:true,clip:!!m.clip,t:0,u:m.skip&&!chain?m.skip:0,aim,hit:false,frisch:.62+.38*clamp(f.stam/45),sp:1/(e.handling*(plate?.94:1)*(.62+.38*clamp(f.stam/45))),lunge:0,phase:'aus',ry:rnd()};f.clutch=null;f.buf=null;f.letzt=m.clip;return true;};
   f.queue=(kind,aim)=>{if(f.act?.angriff)f.buf={kind,aim,t:.55};};
   f.dodge=(mx,mz)=>{const a=f.act;if(!f.alive||a&&!(a.angriff&&a.phase==='zurueck')||f.stam<10||f.fx.kneel||f.knieT>.1)return false;f.stam-=10;
     const l=Math.hypot(mx,mz);f.act={k:'weg',t:0,d:rotW(l>.2?[mx/l,0,mz/l]:[0,0,-1])};f.ev.push({type:'sprung'});return true;};
@@ -85,19 +96,19 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     if(f.buf&&(f.buf.t-=dt)<0)f.buf=null;
     if(f.alive)f.stam=Math.min(100,f.stam+dt*(f.guard?7:f.act?5:24)*e.breath);
     if(f.dying)f.dying.t+=dt;
-    const to=sub(opp.p,f.p),d=Math.hypot(to[0],to[2]);
+    const to=sub(opp.p,f.p),d=f.dz=Math.hypot(to[0],to[2]);
     if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
     let v=[0,0,0],hart=false;const a=f.act;
     f.guard=!!cmd.guard&&f.alive&&!a&&f.hasSword&&f.stam>3&&f.knieT<=0;f.guardT=f.guard?f.guardT+dt:0;
     if(a){a.t+=dt;
       if(a.clip){const m=a.m;
-        a.trav??=clamp((d-1.28)/Math.max(.35,m.weg),m.weg<.1?0:.12,m.weg>2?.75:1.25)*(.55+.45*e.speed);a.extra??=m.weg<.1?clamp(d-1.32,0,.7)*e.speed:0;
+        a.trav??=clamp((d-1.28)/Math.max(.35,m.weg),m.weg<.1?0:.12,m.weg>2?.75:1.25)*(.55+.45*e.speed);a.extra??=m.weg<.1||m.nah?clamp(d+(m.nah??0)-1.32-(m.weg<.1?0:m.weg*1.1),0,.95)*e.speed:0;
         const K=a.rec??m.clip,E=a.rec?clipLen(K):m.end??clipLen(K),u0=a.u,vor=a.u<m.hit[0];
         if(frei)a.u=Math.min(E,a.u+dt*(a.rec?1.08:(vor?.8:1.06)/(vor||a.phase==='stoss'?a.sp:1)));
         f.p=mad(f.p,fwd(),(clipAt(K,a.u).rz-clipAt(K,u0).rz)*(a.rec?.8:a.trav)+(a.rec||u0>=m.hit[1]?0:a.extra*(a.u-u0)/m.hit[1]));
-        if(!a.rec){const ph=a.phase;a.phase=a.u<m.hit[0]?'aus':a.u<=m.hit[1]?'stoss':'zurueck';if(a.phase==='stoss'&&ph==='aus')f.ev.push({type:'schwung',heavy:!!m.heavy});
+        if(!a.rec){const ph=a.phase;a.phase=a.u<m.hit[0]?'aus':a.u<=m.hit[1]?'stoss':'zurueck';if(a.phase==='stoss'&&ph==='aus')f.ev.push({type:'schwung',heavy:!!m.heavy,tritt:!!m.tritt});
           if(a.phase==='zurueck'){f.openT=Math.max(f.openT,.06);if(f.buf&&m.next&&a.u>=m.ket)f.start(f.buf.kind==='weiter'?m.next:f.buf.kind,f.buf.aim,true);}
-          if(f.act===a&&a.u>=E-1e-6){if(m.rec){a.rec=m.rec;a.u=0;}else f.act=null;}
+          if(f.act===a&&a.u>=E-1e-6){if(m.rec&&E>=clipLen(K)-1e-3||m.rec&&m.clip==='D'){a.rec=m.rec;a.u=0;}else f.act=null;}
         }else if(a.u>=E*.86)f.act=null;
       }else if(a.k==='stich'){const w=ST.w*a.sp,sE=w+ST.s;
         if(a.t>w-.08&&a.t<sE&&!a.stop){if(a.lunge===0)a.lunge=clamp(d-1.42,0,.95*e.speed+.1);v=mul(fwd(),a.lunge/(ST.s+.08));}hart=true;

@@ -4,17 +4,13 @@ import {addBloodPlugin} from './blood.mjs';
 import {BLADE} from '../duel/fighter.mjs';
 import {TEILE} from './teile.mjs';
 import {ebene,createTeile} from './abtrennen.mjs';
-import {lin,farbe,stoffe,helmBauen,klingeBauen,handBauen} from './zubehoer.mjs';
+import {lin,farbe,stoffe,helmBauen,handBauen} from './zubehoer.mjs';
+import {schwertTeile,STAHL_KLINGE} from './schwerter.mjs';
 export const loadModel=(B,scene,file,progress,base='./assets/models/')=>B.SceneLoader.LoadAssetContainerAsync(base,file,scene,progress);
 const HALB={kopf:.036,hals:.045,brust:.115,bauch:.12,schulter:.065,oberarm:.055,unterarm:.05,schenkel:.085,wade:.065};
-function schwertBauen(B,s,tag,shadow){const n=new B.TransformNode(tag+'schwert',s),pb=(k,c,me,ro)=>{const x=new B.PBRMaterial(tag+k,s);x.albedoColor=new B.Color3(...c);x.metallic=me;x.roughness=ro;x.backFaceCulling=false;return x;};
-  const stahl=pb('stahl',[.62,.72,.85],.7,.28),gold=pb('gold',[.78,.42,.08],.75,.32),griff=pb('griff',[.28,.08,.05],0,.7);let teile=[];const dazu=(x,m,p)=>{x.material=m;x.parent=n;x.position.set(...p);x.isPickable=false;shadow.addShadowCaster(x);teile.push(x);return x;};n.rotationQuaternion=new B.Quaternion();
-  return {n,blut:addBloodPlugin(B,stahl,'Blut'),bau(L){for(const t of teile){shadow.removeShadowCaster(t);t.dispose();}teile=[];const a=L.schwert??'ritter';stahl.albedoColor=farbe(B,L.klinge??'#cedaee');gold.albedoColor=farbe(B,L.parier??'#e3ac51');griff.albedoColor=farbe(B,L.griff??'#904f3f');
-    dazu(klingeBauen(B,s,a,BLADE),stahl,[0,0,0]);const w=a==='breit'?.29:a==='degen'?.16:.24;
-    if(a==='degen'){const k=dazu(B.MeshBuilder.CreateSphere('korb',{diameter:.13,segments:10,slice:.5,sideOrientation:2},s),gold,[0,-.005,0]);k.rotation.x=Math.PI;}
-    if(a==='saebel'){const b=dazu(B.MeshBuilder.CreateTorus('buegel',{diameter:.17,thickness:.016,tessellation:20},s),gold,[.055,-.09,0]);b.rotation.x=Math.PI/2;b.scaling.x=.62;}
-    dazu(B.MeshBuilder.CreateBox('parier',{width:w,height:.036,depth:.042},s),gold,[0,0,0]);for(const q of [-w*.52,w*.52])dazu(B.MeshBuilder.CreateSphere('knauf',{diameter:.056,segments:14},s),gold,[q,0,0]);
-    dazu(B.MeshBuilder.CreateCylinder('griff',{height:.15,diameter:.036,tessellation:18},s),griff,[0,-.09,0]);dazu(B.MeshBuilder.CreateSphere('knauf',{diameter:.068,segments:16},s),gold,[0,-.18,0]);}};}
+function schwertBauen(B,s,tag,shadow){const n=new B.TransformNode(tag+'schwert',s),pb=(k,[c,me,ro])=>{const x=new B.PBRMaterial(tag+k,s);x.albedoColor=farbe(B,c);x.metallic=me;x.roughness=ro;x.backFaceCulling=false;x.enableSpecularAntiAliasing=true;return x;};
+  const stahl=pb('stahl',STAHL_KLINGE),be=pb('beschlag',['#aab2bd',.85,.3]),griff=pb('griff',['#5a2a20',0,.72]);let teile=[],jetzt=null;n.rotationQuaternion=new B.Quaternion();
+  return {n,blut:addBloodPlugin(B,stahl,'Blut'),bau(L){const a=L.schwert??'ritter';if(a===jetzt)return;jetzt=a;for(const t of teile){shadow.removeShadowCaster(t);t.dispose();}const T=schwertTeile(B,s,a,BLADE),[c,me,ro]=T.q.beschlag;be.albedoColor=farbe(B,c);be.metallic=me;be.roughness=ro;griff.albedoColor=farbe(B,T.q.griff);teile=[T.klinge,T.beschlag,T.griff];[stahl,be,griff].forEach((m,i)=>{const x=teile[i];x.material=m;x.parent=n;x.isPickable=false;shadow.addShadowCaster(x);});}};}
 export function createFigure(B,stage,box,tag,{plate,andere}){const typ=plate?'ritter':'knecht';
   const inst=box.instantiateModelsToScene(n=>tag+n,true),s=stage.scene,all=inst.rootNodes.flatMap(r=>[r,...r.getDescendants(false)]),by=n=>all.find(x=>x.name===tag+n),mesh=all.find(x=>x.getTotalVertices?.()>1000);
   mesh.alwaysSelectAsActiveMesh=true;mesh.receiveShadows=true;mesh.isPickable=false;mesh.material.enableSpecularAntiAliasing=true;stage.shadow.addShadowCaster(mesh,false);const lk={art:plate?0:1,bild:stage.gesicht(),schnitt:0},blood=addBloodPlugin(B,mesh.material,'Blut',lk);

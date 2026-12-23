@@ -8,6 +8,7 @@ export function bladeContact(capsules,hilt,dir,from=.2,to=BLADE){
   for(let s=from;s<=to+1e-6;s+=.03){const p=mad(hilt,dir,s);let best=null,bd=1;for(const c of capsules){const d=segPoint(p,c[2],c[3])/c[4];if(d<1&&d<bd){bd=d;best=c;}}if(best)return {zone:best[0],bone:best[1],point:p,s,rest:BLADE-s};}
   return null;}
 // Klinge gegen Körper für beliebig viele Kämpfer in m.F
+const j0=z=>z.j;
 export function createKern(m,rnd=Math.random){const F=m.F;
   const parade=(A,D,a,at,dir,i,j)=>{a.hit=true;const heavy=a.m.heavy,cost=(heavy?22:12)*(a.k==='stich'?.85:1),perfekt=D.guardT<.2;
     if(perfekt){A.parried(true);D.stam=Math.min(100,D.stam+8);D.guardT=1;m.ev.push({type:'parade',at,by:j,perfekt:true});return;}
@@ -29,6 +30,9 @@ export function createKern(m,rnd=Math.random){const F=m.F;
     if(teil&&D.trennen(teil,c.zone,res.depth,stoss,swing))m.ev.push({type:'ab',...w,teil});else D.wound(c.zone,kind,res.depth,stoss,swing);};
   const hit=(i,ziele)=>{const A=F[i],a=A.act,neu=A.sword?{p:A.sword.p,dir:A.sword.dir}:null,alt=A.sw0??neu;A.sw0=neu;
     if(!a?.angriff||a.hit||a.rec||!neu||!(a.phase==='stoss'||a.k==='stich'&&a.phase==='halt'&&a.t<9))return;
+    if(a.m.tritt){ // Tritt: bricht die Deckung und stößt weg, verletzt aber kaum
+      const vor=A.fwd(),z=ziele.filter(j=>F[j]&&F[j].alive&&!F[j].rag).map(j=>({D:F[j],j,d:sub(F[j].p,A.p)})).filter(o=>len(o.d)<1.62&&dot(o.d,vor)>0).sort((p,q)=>len(p.d)-len(q.d))[0];if(!z)return;a.hit=true;const D=z.D,at=add(lerp(A.p,D.p,.72),[0,.95,0]),deckung=D.guard;
+      D.daze(vor,deckung?1.5:.9);D.push=mad(D.push,vor,D.plate?1.7:2.5);D.openT=Math.max(D.openT,deckung?1.05:.55);D.guardT=0;D.body={...D.body,blood:Math.max(1,D.body.blood-2)};m.ev.push({type:'tritt',at,by:i,who:j0(z),deckung,dir:vor});return;}
     const Z=ziele.filter(j=>F[j]&&!F[j].rag&&!a.schon?.has(j)).map(j=>({j,D:F[j],caps:F[j].capsules()}));if(!Z.length)return;const n=a.clip?9:1,vt=sub(mad(neu.p,neu.dir,BLADE),mad(alt.p,alt.dir,BLADE)),swing=len(vt)>1e-4?norm(vt):A.fwd();
     for(let q=1;q<=n;q++)for(const {j,D,caps} of Z){const u=q/n,p=lerp(alt.p,neu.p,u),dir=norm(lerp(alt.dir,neu.dir,u)),tip=mad(p,dir,BLADE),c=bladeContact(caps,p,dir);
       if(D.guard&&D.guardT>.03){const nah=c||a.k==='stich'&&len(sub(tip,D.pose.torso.mid))<.5||Math.abs(tip[0]-D.p[0])<.42&&tip[1]>.4&&tip[1]<2;if(nah){parade(A,D,a,D.sword?lerp(mad(p,dir,BLADE*.7),mad(D.sword.p,D.sword.dir,BLADE*.45),.6):tip,a.k==='stich'?dir:norm(add(A.fwd(),mul(swing,.3))),i,j);return;}}
@@ -36,7 +40,7 @@ export function createKern(m,rnd=Math.random){const F=m.F;
       if(a.aim==='hals'&&/schulter|brust/.test(c.zone)&&Math.abs(c.point[1]-D.pose.pos.neck[1])<.13){c.zone='hals';c.bone='neck';}
       treffer(A,D,a,c,dir,norm(orth(swing,dir)),i,j);
       // Schwere Hiebe gehen durch mehrere Gegner
-      if(ziele.length>1&&a.m.heavy&&(a.schon??=new Set()).add(j).size<3)a.hit=false;return;}};
+      if(ziele.length>1&&(a.m.heavy)&&(a.schon??=new Set()).add(j).size<3)a.hit=false;return;}};
   return hit;}
 const trennen=(A,B)=>{const d=sub(B.p,A.p),l=len(d)||1e-6;if(l<.92){const n=mul(d,(.92-l)/l*.5);A.p=sub(A.p,n);B.p=add(B.p,n);}};
 export function createMatch(rigs,armour,rnd=Math.random,opt=[{},{}]){

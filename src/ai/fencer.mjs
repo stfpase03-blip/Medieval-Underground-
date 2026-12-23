@@ -14,6 +14,7 @@ export function createFencer(level='normal',rnd=Math.random){const L=typeof leve
     const far=1.95;cmd.mz=d>far+.3?1:d<1.3?-1:mode==='weichen'?-.8:mode==='druck'&&d>1.6?.55:0;
     // Folge fortsetzen
     if(me.act?.angriff&&me.act!==last&&(me.act.phase==='stoss'||me.act.phase==='zurueck')){last=me.act;if(rnd()<L.folge&&me.stam>18&&d<2.1)me.queue('weiter',rnd()<.6?'rumpf':rnd()<.5?'bein':'hals');}
+    if(!me.act&&foe.guard&&d<1.5&&me.stam>30&&rnd()<dt*(1.2+2.2*lernt)&&me.start('tritt'))return cmd;
     const chance=foe.openT>.15&&d<2.1;
     if(!me.act&&d<2.6&&(wait<=0&&me.stam>30||chance&&rnd()<L.punish*dt*9&&me.stam>18)){
       const r=rnd(),q=rnd(),aim=q<.6?'rumpf':q<.85?'bein':'hals';foe.aimH=.15+rnd()*.95;

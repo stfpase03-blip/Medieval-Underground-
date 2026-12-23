@@ -1,22 +1,27 @@
 // Dein Kämpfer, alle Auswahlmöglichkeiten und stimmig angezogene Zufallsgegner für Liga und Massaker.
 import {lies,schreib} from './einst.mjs';
-export const PALETTE=['#a51f22','#d9542b','#e0a63a','#4f7d2f','#1f6b5c','#2c5fa3','#5a3a8a','#9c3f78','#7a4a2a','#f0dfb8','#8d8f96','#26262b'];
-export const METALL=['#cedaee','#8fa3bd','#5b6473','#2b2d35','#e0a63a','#b8703f','#8d3030','#40605a'];
+// Nur Farben, die es wirklich gab: Stahl in fünf Zuständen, Metallkanten, mit Pflanzen gefärbter Stoff, Leder.
+export const STAHL=[['#b4bfcc','Blanker Stahl'],['#8c97a6','Getragener Stahl'],['#626c79','Dunkler Stahl'],['#414d61','Gebläuter Stahl'],['#2b2c31','Geschwärzter Stahl']],ZIER=[['#a4afbc','Stahl'],['#b48c46','Messing'],['#8b6040','Bronze'],['#36373c','Schwarz']],
+  STOFF=[['#7e2822','Krapprot'],['#34526f','Waidblau'],['#4d5d36','Moosgrün'],['#96713a','Ocker'],['#d9cdb2','Leinen'],['#6a4a31','Braun'],['#79756d','Grau'],['#2c2a2a','Schwarz']],LEDER=[['#7b5031','Braun'],['#a17c52','Hell'],['#4f3626','Dunkel'],['#2b2523','Schwarz']];
 export const HAUT=['#f3c9a5','#e8a277','#c98353','#a4653a','#7b4628','#543020'],HAAR=['#7b4522','#c98a3c','#8f3a1a','#2a1a12','#8f8a84','#ebe4d6'];
 export const WAHL={typ:[['ritter','Plattenrüstung'],['knecht','Wams und Kette']],helm:[['visier','Visierhelm'],['topf','Topfhelm'],['nasal','Nasenhelm'],['eisenhut','Eisenhut'],['ohne','Kettenhaube']],
   schwert:[['ritter','Ritterschwert'],['breit','Breitschwert'],['falchion','Falchion'],['saebel','Säbel'],['degen','Degen']],bart:[['voll','Vollbart'],['stoppel','Stoppeln'],['ohne','Ohne']]};
-const G={v:2,name:'',typ:'ritter',hoehe:.5,breite:.5,arme:.5,beine:.5,bauch:.2,kopf:.5,farben:{},helm:'visier',helmf:'#9fb2ca',zierf:'#e0a63a',schwert:'ritter',klinge:'#cedaee',parier:'#e0a63a',griff:'#7a4a2a',bart:'voll'};
-const m=o=>({...structuredClone(G),...o,farben:{...(o.farben??{})}});
+const G={v:2,name:'',typ:'ritter',hoehe:.5,breite:.5,arme:.5,beine:.5,bauch:.2,kopf:.5,farben:{},helm:'visier',schwert:'ritter',bart:'voll'};
+// Macht jede Figur stimmig: gleicher Körperbau, nur erlaubte Farben, Helm und Rüstung aus demselben Stahl
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),nah=(c,P,std)=>{if(!/^#[0-9a-f]{6}$/i.test(c??''))return P[std][0];const a=rgb(c);let b=P[0][0],d=1e9;for(const [p] of P){const q=rgb(p),l=(a[0]-q[0])**2*1.2+(a[1]-q[1])**2*1.5+(a[2]-q[2])**2;if(l<d){d=l;b=p;}}return b;};
+export function stimmig(d){const f=d.farben??{},r=d.typ==='ritter',st=nah(f.stahl??(r?f.brust??d.helmf:f.kette??d.helmf),STAHL,0),z=nah(f.zier??d.zierf,ZIER,1);
+  return {v:3,name:d.name??'',typ:d.typ,helm:d.helm,schwert:d.schwert,bart:d.bart,hoehe:.5,breite:.5,arme:.5,beine:.5,bauch:.2,kopf:.5,helmf:st,zierf:z,farben:{stahl:st,ruest:st,brust:st,kette:st,zier:z,rock:nah(f.rock,STOFF,0),wams:nah(f.wams,STOFF,4),besatz:nah(f.besatz,STOFF,1),hose:nah(f.hose,STOFF,5),leder:nah(f.leder,LEDER,0),haut:f.haut??HAUT[1],bart:f.bart??HAAR[0]}};}
+const m=o=>stimmig({...structuredClone(G),...o,farben:{...(o.farben??{})}});
 export const VORLAGE=m({name:''});
 // ---------- Dein Kämpfer: genau einer ----------
-const gut=d=>{if(!d||typeof d!=='object')return null;const n={...structuredClone(G),...d,v:2,name:String(d.name??'').slice(0,16),farben:{...(d.farben??{})}};if(d.v!==2){if(n.typ==='ritter')n.helm='visier';if(n.farben.helm)n.helmf=n.farben.helm;delete n.farben.helm;if(['Ritter','Waffenknecht','Raubritter'].includes(n.name))n.name='';}for(const k in WAHL)if(!WAHL[k].some(w=>w[0]===n[k]))n[k]=G[k];return n;};
+const gut=d=>{if(!d||typeof d!=='object')return null;const n={...structuredClone(G),...d,v:3,name:String(d.name??'').slice(0,16),farben:{...(d.farben??{})}};if(!(d.v>=2)){if(n.typ==='ritter')n.helm='visier';if(n.farben.helm)n.helmf=n.farben.helm;delete n.farben.helm;if(['Ritter','Waffenknecht','Raubritter'].includes(n.name))n.name='';}for(const k in WAHL)if(!WAHL[k].some(w=>w[0]===n[k]))n[k]=G[k];return stimmig(n);};
 export const held=()=>gut(lies('mu-held',null))??gut((lies('mu-helden',[])??[])[lies('mu-platz',0)|0])??structuredClone(VORLAGE);
 export const sichern=d=>schreib('mu-held',d);
 export const offen=d=>d.helm!=='visier'&&d.helm!=='topf';
-export const farbteile=d=>d.typ==='ritter'?[['brust','Brustplatte',METALL],['ruest','Arme und Beine',METALL],['zier','Verzierung',METALL],['rock','Waffenrock',PALETTE],...(d.helm!=='visier'?[['kette','Kettengeflecht',METALL]]:[])]:[['wams','Wams',PALETTE],['besatz','Besatz',PALETTE],['hose','Hose',PALETTE],['leder','Handschuhe und Stiefel',PALETTE],['kette','Kettengeflecht',METALL]];
+export const farbteile=d=>d.typ==='ritter'?[['stahl','Stahl',STAHL],['zier','Kanten',ZIER],['rock','Waffenrock',STOFF]]:[['wams','Wams',STOFF],['besatz','Besatz',STOFF],['hose','Hose',STOFF],['leder','Handschuhe und Stiefel',LEDER],['stahl','Kettenhemd',STAHL],...(d.helm==='ohne'||d.helm==='visier'?[]:[['zier','Helmrand',ZIER]])];
 // ---------- Stimmige Gruppen ----------
 // Haus = Hauptfarbe, Zweitfarbe, Wappenfarbe. Alles an einer Figur kommt aus demselben Haus.
-const HAUS=[['#a51f22','#e0a63a','#f0dfb8'],['#2c5fa3','#f0dfb8','#e0a63a'],['#1f6b5c','#e0a63a','#f0dfb8'],['#5a3a8a','#e0a63a','#f0dfb8'],['#4f7d2f','#f0dfb8','#f0dfb8'],['#d9542b','#26262b','#f0dfb8'],['#e0a63a','#26262b','#26262b'],['#9c3f78','#f0dfb8','#f0dfb8']],ERDE=['#7a4a2a','#5c4630','#4a5a32','#6b5a45','#4b4038'],DUNKEL=['#26262b','#3c3a36','#4b4038'];
+const HAUS=[['#7e2822','#96713a','#d9cdb2'],['#34526f','#d9cdb2','#96713a'],['#4d5d36','#96713a','#d9cdb2'],['#2c2a2a','#d9cdb2','#96713a'],['#d9cdb2','#7e2822','#2c2a2a'],['#96713a','#2c2a2a','#2c2a2a'],['#6a4a31','#d9cdb2','#d9cdb2'],['#79756d','#7e2822','#d9cdb2']],ERDE=['#7a4a2a','#5c4630','#4a5a32','#6b5a45','#4b4038'],DUNKEL=['#26262b','#3c3a36','#4b4038'];
 const ZU=(a,r)=>a[r()*a.length|0],ob=(r,p)=>r()<p,bau=(r,x={})=>({hoehe:.35+r()*.35,breite:.35+r()*.35,arme:.35+r()*.35,beine:.4+r()*.25,bauch:r()*.4,kopf:.42+r()*.16,...x}),kerl=(r,bart=.6)=>({farbe:{haut:ZU(HAUT.slice(0,4),r),bart:ZU(HAAR.slice(0,4),r)},bart:ob(r,bart)?'voll':ob(r,.6)?'stoppel':'ohne'});
 export const GRUPPEN={
   raeuber:{n:'Räuber',tipp:'Kaum geschützt. Bleib dran, bevor er ausholt.',haus:r=>{const a=ZU(ERDE,r);return [a,ZU(ERDE.filter(x=>x!==a),r),'#6b5a45'];},d(r,H){const k=kerl(r,.75);return {...bau(r),typ:'knecht',helm:ZU(['ohne','ohne','eisenhut','nasal'],r),helmf:'#5b6473',zierf:'#5b6473',schwert:ZU(['falchion','falchion','saebel','breit'],r),klinge:'#8fa3bd',parier:'#5b6473',griff:'#4b4038',bart:k.bart,farben:{wams:H[0],besatz:H[1],hose:ZU(DUNKEL,r),leder:'#5c4630',kette:'#5b6473',...k.farbe}};},namen:['der Wegelagerer','Langfinger','ohne Land','aus dem Moor','Galgenstrick','der Schieler']},
@@ -40,11 +45,11 @@ function ligaGegner(s){const i=s%8,r=saatRnd(saat()*97+s*13),g=ZU(RANG[i],r),d=k
 const WELLE=['raeuber','raeuber','soeldner','nordmann','wache','soeldner','orden','ritter','schwarz'];
 export function bande(lv,r=Math.random){const g=lv<=WELLE.length?WELLE[lv-1]:ZU(WELLE.slice(2),r),H=GRUPPEN[g].haus(r);return {g,n:GRUPPEN[g].n,H};}
 // typ 'knecht' in einer Ritterbande = Knappe in den Farben seines Herrn. Gleicher Körperbau, damit viele gleichzeitig flüssig laufen.
-export function kaempfer(b,typ,r=Math.random){let d=kleid(b.g,r,b.H);if(d.typ!==typ){d=typ==='knecht'?kleid('wache',r,b.g==='schwarz'?['#26262b',b.H[1],'#8d8f96']:[b.H[0]||'#f0dfb8',b.H[1]||'#a51f22','#f0dfb8']):kleid('ritter',r,[b.H[0],b.H[1]||'#a51f22','#f0dfb8']);}return {...d,breite:.5,arme:.5,beine:.5,bauch:.2};}
+export function kaempfer(b,typ,r=Math.random){let d=kleid(b.g,r,b.H);if(d.typ!==typ){d=typ==='knecht'?kleid('wache',r,b.g==='schwarz'?['#26262b',b.H[1],'#8d8f96']:[b.H[0]||'#f0dfb8',b.H[1]||'#a51f22','#f0dfb8']):kleid('ritter',r,[b.H[0],b.H[1]||'#a51f22','#f0dfb8']);}return d;}
 export const stufe=()=>Math.max(0,lies('mu-liga',0)|0),setStufe=v=>{schreib('mu-liga',v);if(v%8===0)schreib('mu-saat',1+Math.random()*1e5|0);},bestes=()=>lies('mu-massaker',0)|0,setBestes=v=>schreib('mu-massaker',Math.max(bestes(),v));
 export const STUFEN=[['Leicht',{react:1.35,parry:.65,pause:1.45,fehlt:.75,folge:.8,lernt:.35}],['Normal',{react:1,parry:1,pause:1,fehlt:.95,folge:1.1,lernt:1.05}],['Schwer',{react:.8,parry:1.2,pause:.75,fehlt:1.08,folge:1.25,lernt:1.25}],['Albtraum',{react:.62,parry:1.38,pause:.55,fehlt:1.2,folge:1.4,lernt:1.5}]];
 // k 0..1 = Können. Ergebnis: Verhalten des Gegners und Schadensfaktoren
-export function koennen(k,diff=1){const S=STUFEN[diff]?.[1]??STUFEN[1][1],q=Math.min(1.3,k);return {ki:{react:Math.max(.12,(.36-.18*q)*S.react),parry:Math.min(.88,(.33+.38*q)*S.parry),pause:Math.max(.35,(1.3-.68*q)*S.pause),punish:Math.min(.95,.5+.42*q),lernt:S.lernt*(.75+.25*q),folge:Math.min(.9,(.25+.5*q)*S.folge),perfekt:Math.max(0,.34*(q-.3))},macht:(.66+.3*q)*S.fehlt,haut:1/(1.2+.18*q)};}
+export function koennen(k,diff=1){const S=STUFEN[diff]?.[1]??STUFEN[1][1],q=Math.min(1.3,k);return {ki:{react:Math.max(.12,(.36-.18*q)*S.react),parry:Math.min(.88,(.33+.38*q)*S.parry),pause:Math.max(.35,(1.3-.68*q)*S.pause),punish:Math.min(.95,.5+.42*q),lernt:S.lernt*(.75+.25*q),folge:Math.min(.9,(.25+.5*q)*S.folge),perfekt:Math.max(0,.34*(q-.3))},macht:(.44+.40*q)*S.fehlt,haut:1/(1.0+.24*q)};}
 export function gegner(s=stufe(),diff=1){const r=Math.floor(s/8),g=ligaGegner(s);return {...g,...koennen(g.i/7+r*.18,diff)};}
 // Räuber je Welle: erst schwach, dann immer geschickter und zäher
 export function raeuberWerte(lv,diff=1){const k=koennen(Math.min(1.1,.02+.09*(lv-1)),diff);return {ki:{...k.ki,parry:k.ki.parry*.6,pause:k.ki.pause*1.3,lernt:k.ki.lernt*.3},hart:Math.max(1.3,3.4-.24*(lv-1))};}

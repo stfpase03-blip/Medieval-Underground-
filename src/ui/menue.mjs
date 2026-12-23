@@ -1,6 +1,6 @@
 // Menü, Einstellungen und Charakter-Editor im Stil von Fighting Underground.
 import {E,setze} from '../spiel/einst.mjs';
-import {WAHL,PALETTE,METALL,HAUT,HAAR,farbteile,offen,VORLAGE,held,sichern,zufall,gegner,stufe,setStufe,bestes,STUFEN} from '../spiel/helden.mjs';
+import {WAHL,HAUT,HAAR,stimmig,farbteile,offen,VORLAGE,held,sichern,zufall,gegner,stufe,setStufe,bestes,STUFEN} from '../spiel/helden.mjs';
 const $=s=>document.querySelector(s);
 export const h=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n==='on'?Object.entries(a[n]).forEach(([x,f])=>e.addEventListener(x,f)):a[n]!=null&&e.setAttribute(n,a[n]);for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e;};
 const ZU='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -20,18 +20,18 @@ let tab='Ton';
 export function einstellungen(danach){if($('#opt'))return;const bd=h('div',{class:'bd'}),tabs=h('div',{class:'tabs2',role:'tablist'}),zeig=n=>{tab=n;bd.replaceChildren(...SEITEN[n]());for(const b of tabs.children)b.setAttribute('aria-selected',b.textContent===n);};
   for(const n in SEITEN)tabs.append(h('button',{role:'tab',on:{click:()=>zeig(n)}},n));const weg=()=>{o.remove();danach?.();},x=h('button',{class:'ib','aria-label':'Zurück',on:{click:weg}});x.innerHTML=ZU;
   const o=h('div',{id:'opt',role:'dialog','aria-modal':'true'},h('div',{class:'opt'},h('header',{},h('h2',{},'Einstellungen'),x),tabs,bd,h('footer',{},h('span',{},'Wird automatisch gespeichert.'),h('button',{class:'bt2',on:{click:weg}},'Fertig'))));o.addEventListener('pointerdown',e=>{if(e.target===o)weg();});document.body.append(o);zeig(tab);}
+const SCHWERTTEXT={ritter:'Gerade Klinge mit Hohlkehle, Stahlknauf, rotbraunes Leder.',breit:'Breite, schwere Klinge mit bronzener Parierstange.',falchion:'Hiebschwert mit nur einer Schneide. Schlicht und grob.',saebel:'Gebogene Klinge mit Messingbügel.',degen:'Schmale Klinge mit Korb aus poliertem Stahl.'};
 // ---------- Charakter-Editor ----------
 export function editor(api){let D=held(),reiter='Rüstung',warte=0;const el=$('#ed');
-  const neu=()=>{cancelAnimationFrame(warte);warte=requestAnimationFrame(()=>{sichern(D);api.zeige(D);});},mach=(f,b)=>{f();neu();malen();if(b)api.blick(b);};
+  const neu=()=>{cancelAnimationFrame(warte);warte=requestAnimationFrame(()=>{sichern(D);api.zeige(D);});},mach=(f,b)=>{f();D=stimmig(D);neu();malen();if(b)api.blick(b);};
   const kn=(k,b)=>h('div',{class:'ch'},WAHL[k].map(([v,n])=>h('button',{'aria-pressed':D[k]===v,on:{click:()=>mach(()=>{D[k]=v;},b)}},n)));
-  const fa=(o,k,P,null0)=>h('div',{class:'ch sws'},null0?h('button',{class:'sw ur','aria-label':'Wie am Anfang','aria-pressed':!o[k],on:{click:()=>mach(()=>{delete o[k];})}}):null,P.map(c=>h('button',{class:'sw',style:'background:'+c,'aria-label':'Farbe '+c,'aria-pressed':o[k]===c,on:{click:()=>mach(()=>{o[k]=c;})}})));
-  const zl=(n,...x)=>h('div',{class:'ez'},h('h3',{},n),...x),sl=(n,k)=>{const i=h('input',{class:'rg',type:'range',min:0,max:1,step:.01,'aria-label':n});i.value=D[k];const p=()=>i.style.setProperty('--p',i.value*100+'%');p();i.addEventListener('input',()=>{D[k]=+i.value;p();neu();});return h('label',{class:'es'},n,i);};
+  const fa=(o,k,P,null0)=>h('div',{class:'ch sws'},P.map(x=>[x].flat()).map(([c,n])=>h('button',{class:'sw',style:'background:'+c,'aria-label':n??'Farbe '+c,title:n??'','aria-pressed':o[k]===c,on:{click:()=>mach(()=>{o[k]=c;})}})));
+  const zl=(n,...x)=>h('div',{class:'ez'},h('h3',{},n),...x);
   const auf=()=>offen(D);
   const name=()=>h('label',{class:'es'},'Name',(()=>{const i=h('input',{class:'nmf',type:'text',maxlength:16,placeholder:'Du',autocomplete:'off'});i.value=D.name;i.addEventListener('input',()=>{D.name=i.value;sichern(D);});return i;})());
-  const R={Rüstung:['ganz',()=>[name(),zl('Rüstung',kn('typ'),h('p',{class:'hin'},D.typ==='ritter'?'Hält viel ab, etwas langsamer.':'Schneller, aber wenig Schutz.')),...farbteile(D).map(([k,n,P])=>zl(n,fa(D.farben,k,P,true)))]],
-    Helm:['kopf',()=>[zl('Helm',kn('helm')),D.helm!=='ohne'&&zl('Farbe',fa(D,'helmf',METALL)),!['ohne','visier'].includes(D.helm)&&zl('Rand',fa(D,'zierf',METALL)),auf()&&zl('Haut',fa(D.farben,'haut',HAUT)),auf()&&zl('Bart',kn('bart','kopf'),D.bart!=='ohne'&&fa(D.farben,'bart',HAAR))]],
-    Körper:['ganz',()=>[sl('Größe','hoehe'),sl('Breite','breite'),sl('Arme','arme'),sl('Beine','beine'),sl('Bauch','bauch'),sl('Kopf','kopf')]],
-    Schwert:['schwert',()=>[zl('Form',kn('schwert')),zl('Klinge',fa(D,'klinge',METALL)),zl('Parierstange',fa(D,'parier',METALL)),zl('Griff',fa(D,'griff',PALETTE))]]};
+  const R={Rüstung:['ganz',()=>[name(),zl('Rüstung',kn('typ'),h('p',{class:'hin'},D.typ==='ritter'?'Hält viel ab, etwas langsamer.':'Schneller, aber wenig Schutz.')),...farbteile(D).map(([k,n,P])=>zl(n+': '+(P.find(p=>p[0]===D.farben[k])?.[1]??''),fa(D.farben,k,P)))]],
+    Helm:['kopf',()=>[zl('Helm',kn('helm')),auf()&&zl('Haut',fa(D.farben,'haut',HAUT)),auf()&&zl('Bart',kn('bart','kopf'),D.bart!=='ohne'&&fa(D.farben,'bart',HAAR))]],
+    Schwert:['schwert',()=>[zl('Schwert',kn('schwert'),h('p',{class:'hin'},SCHWERTTEXT[D.schwert]))]]};
   let alt='';function malen(){const pn=el.querySelector('.pn'),y=alt===reiter?pn?.scrollTop??0:0,tx=el.querySelector('.tabs')?.scrollLeft??0;alt=reiter;
     el.replaceChildren(h('div',{class:'tabs'},Object.keys(R).map(n=>h('button',{'aria-pressed':n===reiter,on:{click:()=>{reiter=n;api.blick(R[n][0]);malen();}}},n))),h('div',{class:'pn'},R[reiter][1]()),
       h('div',{class:'efuss'},h('button',{class:'btn',on:{click:()=>mach(()=>{D=zufall(D.name);})}},'Zufall'),h('button',{class:'btn',on:{click:()=>mach(()=>{D={...structuredClone(VORLAGE),name:D.name};})}},'Zurücksetzen'),h('button',{class:'btn m',on:{click:()=>{sichern(D);api.fertig();}}},'Fertig')));

@@ -68,6 +68,7 @@ async function boot(){
     else if(e.type==='schritt'){if(kampf())sound.schritt(pn,f.plate,e.drag,e.v);if(e.v>1.8)dust(e.at,2);}
     else if(e.type==='sprung')sound.sprung(pn,f.plate);
     else if(e.type==='parade'){sound.parade(pn,e);sparks(at,e.perfekt||e.heavy?26:15);shake=Math.max(shake,e.heavy||e.broken?1:.5);if(e.perfekt){slowT=.12;slowZ=.4;punch=.6;if(e.by===0)melde('Perfekt abgewehrt!',true,1.2);}}
+    else if(e.type==='tritt'){sound.stoss(pn,f.plate);dust(add(at,[0,-.8,0]),8);shake=Math.max(shake,e.deckung?1.4:.9);punch=.5;if(e.deckung){sparks(at,14);if(e.by===0)melde('Deckung gebrochen!',true,1.2);else if(selbst)melde('Deine Deckung ist gebrochen!',false,1.2);}}
     else if(e.type==='platte'){const o=figs[e.who].wound(e.w);sound.platte(pn,{heavy:e.heavy,stich:e.stich,kopf:e.part==='kopf'});sparks(f.fromBind(o.bone,o.pos),e.heavy?20:11);shake=Math.max(shake,e.heavy?1.1:.55);if(selbst)rot=.18;}
     else if(e.type==='wunde'){const o=figs[e.who].wound(e.w);e.w.fig=o;const p=f.fromBind(o.bone,o.pos),n=f.dirFromBind(o.bone,o.n),cut=e.kind==='schnitt',held0=e.by===0||selbst;
       if(cut)for(const u of [-.7,0,.7])spr(add(p,f.dirFromBind(o.bone,mul(o.line,u))),add(mul(n,.6),mul(e.swing,1.1)),4+7*e.depth,2.3,.35);else spr(p,add(n,[0,.15,0]),9+12*e.depth,1.3,.55);
@@ -106,7 +107,8 @@ async function boot(){
     camP=camP?lerp(camP,P,damp(w,dt)):P;camT=camT&&camP!==P?lerp(camT,T,damp(w+1,dt)):T;shake=mix(shake,0,damp(8,dt));const k=E.shake?shake*.022:0,r=()=>(Math.random()-.5)*k;camera.position.set(camP[0]+r(),camP[1]+r(),camP[2]+r());camera.minZ=clamp(len(sub(camP,t))-2.6,.1,2.4);camera.setTarget(new B.Vector3(...camT));stage.frame(t[0],t[2],dt);}
   function command(){const s=ctl.read(),f=match.F[0];if(!los)return {mz:0,guard:s.block};const vor=f.fwd()[0]>=0?1:-1,x=s.x*vor;
     if(s.dash)f.dodge(0,s.dash*vor>0?1:-1);
-    if(s.schlag){const [k,ziel]=readMove(x,s.y),z=match.horde?match.F[match.ziel]:match.F[1];if(z)z.aimH=.2+Math.random()*.85;if(f.start(k,ziel))ctl.done();else if(f.act?.angriff&&!f.buf){f.queue(s.x||s.y?k:'weiter',ziel);ctl.done();}}
+    if(s.schlag&&s.block){if(!f.act&&f.start('tritt'))ctl.done();}
+    else if(s.schlag){const [k,ziel]=readMove(x,s.y),z=match.horde?match.F[match.ziel]:match.F[1];if(z)z.aimH=.2+Math.random()*.85;if(f.start(k,ziel))ctl.done();else if(f.act?.angriff&&!f.buf){f.queue(s.x||s.y?k:'weiter',ziel);ctl.done();}}
     return {mz:s.y?0:x,guard:s.block};}
   const gegnerDenkt=h=>{const F=match.F;if(!los)return {mz:0};if(modus!=='training'||trainer==='kampf')return ai.think(h,F[1],F[0]);return {mz:0,guard:trainer==='blockt'};};
   function zuEnde(){ended=true;const sieg=match.winner===0,[a,b]=match.F,o=(t,p,n)=>{sound.ende(sieg);$('#ende').hidden=false;document.body.classList.add('aus');$('#ende h2').textContent=t;$('#ende p').textContent=p;$('#nochmal').textContent=n;};

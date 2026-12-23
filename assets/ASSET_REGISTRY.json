@@ -334,6 +334,32 @@
    "downloaded": true,
    "integrated": true,
    "verifiedDate": "2026-12-22"
+  },
+  {
+   "id": "ual-heavy-combo",
+   "source": "https://quaternius.com/packs/universalanimationlibrary.html",
+   "files": [
+    "src/duel/clips.mjs"
+   ],
+   "note": "Sword_Heavy_Combo (H1-H4), Fassung aus github.com/OpenAgentsInc/openagents mit beiliegender CC0-Lizenz; Sword_Attack (S) aus UAL 1. Umgerechnet.",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-23"
+  },
+  {
+   "id": "kaykit-adventurers-bewegungen",
+   "source": "https://kaylousberg.itch.io/kaykit-adventurers",
+   "files": [
+    "src/duel/clips.mjs"
+   ],
+   "note": "1H_Melee_Attack_Slice_Diagonal (K), 2H_Melee_Attack_Spin (W), Unarmed_Melee_Attack_Kick (T). Umgerechnet.",
+   "license": "CC0-1.0",
+   "status": "integrated",
+   "downloaded": true,
+   "integrated": true,
+   "verifiedDate": "2026-12-23"
   }
  ],
  "research": [
