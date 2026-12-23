@@ -39,8 +39,8 @@ varying vec3 vRuhe;float gBlut=0.;float gH=0.;float gNass=0.;float gStoff=0.;flo
            g=max(g,kAB(ax,.25,aX)*max(kBD(t,.30,.0105,aT),kBD(t,.43,.0105,aT)));float w1=y-1.40+ax*.9,w2=y-1.33+ax*.9,aw=fwidth(w1)*.75+1e-5;g=max(g,step(.06,z)*(1.-kAB(ax,.2,aX))*kAB(y,1.12,aY)*max(kBD(w1,0.,.0165,aw),kBD(w2,0.,.0115,aw)));lage(f,mr,q[3].rgb,lookM[3],g);
          }else{
            lage(f,mr,q[3].rgb,lookM[3],kAB(y,.40,aY)*(1.-kAB(y,.87,aY))*(1.-kAB(ax,.30,aX))); lage(f,mr,q[4].rgb,lookM[4],max(1.-kAB(y,.40,aY),kAB(t,.42,aT)*kAB(ax,.30,aX)));
-           float rk=length(vec2(ax,y-1.545)),ar=fwidth(rk)*.75+1e-5,wa=kAB(y,.795,aY)*(1.-kAB(y,1.49,aY))*max(max(1.-kAB(ax,.215,aX),1.-kAB(t,.235,aT)),(1.-kAB(ax,.29,aX))*(1.-kAB(y,1.13,aY)))*kAB(rk,.135,ar);
-           lage(f,mr,q[1].rgb,lookM[1],wa); lage(f,mr,q[2].rgb,lookM[2],wa*max((1.-kAB(y,.872,aY))*(1.-kAB(ax,.3,aX)),kAB(ax,.2,aX)*kAB(y,1.13,aY)*kAB(t,.200,aT)));
+           float rk=length(vec2(ax,y-1.545)),ar=fwidth(rk)*.75+1e-5,ad=armAb(vec3(ax,y,z)),rumpf=kAB(ad,.112,fwidth(ad)*.75+1e-5)*(1.-kAB(ax,.27,aX)),wa=kAB(y,.795,aY)*(1.-kAB(y,1.49,aY))*max(max(max(rumpf,1.-kAB(ax,.215,aX)),1.-kAB(t,.235,aT)),(1.-kAB(ax,.29,aX))*(1.-kAB(y,1.13,aY)))*kAB(rk,.135,ar);
+           lage(f,mr,q[1].rgb,lookM[1],wa); lage(f,mr,q[2].rgb,lookM[2],wa*max((1.-kAB(y,.872,aY))*(1.-kAB(ax,.3,aX)),(1.-rumpf)*kAB(ax,.2,aX)*kAB(y,1.13,aY)*kAB(t,.200,aT)));
            // Steppnähte im Wams
            float na=max(kBD(fract(u.x/.052+.5),.5,.045,fwidth(u.x/.052)),kBD(fract(y/.085),.5,.026,fwidth(y/.085)));ton*=1.-.20*na*wa*(1.-smoothstep(.25,.6,fwidth(u.x/.052)));
            lage(f,mr,q[4].rgb,lookM[4],kBD(y,1.075,.026,aY)*(1.-kAB(ax,.285,aX))); float sn=kBD(y,1.075,.026,aY)*step(.05,z)*kBD(ax,0.,.030,aX);f=mix(f,vec3(.78,.44,.07),sn);mr=mix(mr,vec2(.75,.3),sn);

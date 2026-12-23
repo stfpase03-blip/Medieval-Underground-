@@ -29,3 +29,6 @@ Idee des Besitzers: Kampf gegen viele als Standard. Erst im Massaker ausprobiere
 
 ## 0.10 – Abtrennen im Massaker
 Nur Gegner im Massaker können Arme und Beine verlieren (Regel `trennt` in wounds.mjs; Platte braucht mehrere schwere Treffer). Bein ab: er stürzt, kriecht weg, verblutet. Schwertarm ab: Schwert fällt, er kniet und verblutet. Linker Arm ab: kämpft geschwächt weiter und verblutet. Darstellung in src/graphics/abtrennen.mjs (Schnittebene im Shader, Schnittfläche, fallendes Teil, beim Laden vorberechnet, etwa 3–5 ms je Schnitt am Testrechner). Schalter „Abtrennen“ in den Einstellungen; bei Blut „Aus“ immer abgeschaltet. 54 Tests bestanden, alle Modi in Chrome mit Software-Grafik durchgespielt. Offen: echtes iPhone, Klang nach Gehör.
+
+## 0.10.1 – Figuren repariert
+Ritter neu aufgebaut (tools/figuren/heilen.py): geschlossene, glatte Oberfläche, volle Oberschenkel, Knie, zwei Hüftplatten und Rock neu geformt; vorher fehlten die Innenseiten der Beine. Bei beiden Figuren hing der Brustkorb teilweise am Arm und verzog sich – Gewichte neu berechnet. Ausgangsmodelle stehen in der Git-Historie (6de5779). Geprüft in Chrome mit Software-Grafik: Angriffe von drei Seiten, dünner/dicker Körper, Abtrennen, alle Modi.
