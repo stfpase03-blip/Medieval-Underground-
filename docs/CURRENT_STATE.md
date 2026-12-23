@@ -39,3 +39,6 @@ Auf Wunsch des Besitzers: gleicher Körperbau und gleiche Größe für alle, nur
 
 ## 0.11.1
 Massaker: nach jeder geschafften Welle volles Leben, volle Ausdauer, alle Wunden und Folgen weg (`heilen` in fighter.mjs). Große Ansage überdeckt die kleine Meldung nicht mehr. 57 Tests bestanden.
+
+## Web-App über GitHub Pages
+Manifest, App-Symbol, Vollbild ohne Ränder (src/app/web-app.css) und automatische Updates (sw.js, src/app/web-app.mjs). GitHub Pages soll den Branch claude/duell-stichwunden ausliefern: Jeder Push dorthin ist danach live. Die App erkennt neue Stände an `last-modified` und lädt nur im Hauptmenü neu, nie im Kampf oder Editor. Keine Versionsnummern nötig. Außerhalb von github.io (z. B. Claude-Vorschau) ist das Ganze inaktiv. In Chrome geprüft: Start, Update mit geändertem Code, kein Neuladen im Kampf, Start ohne Netz. Offen: echtes iPhone. Pages braucht bei kostenlosem GitHub ein öffentliches Repository; das stellt nur der Besitzer selbst um.

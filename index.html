@@ -6,9 +6,17 @@
 <meta name="claude:search" content="Ein buntes 3D-Ritterspiel fürs Handy mit Einhandschwertern auf einem mittelalterlichen Dorfplatz. Modi: Liga mit acht Gegnern, Training und Massaker gegen Wellen von Räubern. Eigener Charakter mit Rüstung, Helm, Umhang, Wappen und Schwert. Links ein Steuerkreuz, rechts Schlag und Block. Jede Körperstelle wird anders verletzt. Schwertkampf, Kampfspiel, Fighting Game, Mittelalter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Medieval">
+<meta name="theme-color" content="#120f0d">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
+<link rel="icon" href="./assets/icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Grenze+Gotisch:wght@700&family=Inter:wght@400;500;600;700&family=Permanent+Marker&display=swap">
 <link rel="stylesheet" href="./src/mobile/game.css">
 <link rel="stylesheet" href="./src/ui/menue.css">
+<link rel="stylesheet" href="./src/app/web-app.css">
 </head>
 <body>
 <canvas id="arena" aria-label="Dorfplatz mit Schwertkämpfern"></canvas>
@@ -46,5 +54,6 @@
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js"></script>
 <script type="module" src="./src/main.mjs"></script>
+<script type="module" src="./src/app/web-app.mjs"></script>
 </body>
 </html>
