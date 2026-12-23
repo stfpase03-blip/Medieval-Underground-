@@ -1,7 +1,7 @@
 // Zwei Kämpfer gegeneinander: Klinge gegen Körper, Parade, Rüstung, Sieg.
 import {add,sub,mul,mad,dot,len,norm,lerp,clamp,orth} from './math.mjs';
 import {createFighter,BLADE} from './fighter.mjs';
-import {trennt,resolveHit,part,verbinden} from '../injuries/wounds.mjs';
+import {trennt,resolveHit,part} from '../injuries/wounds.mjs';
 export function segPoint(p,a,b){const d=sub(b,a),t=clamp(dot(sub(p,a),d)/(dot(d,d)||1e-9));return len(sub(p,mad(a,d,t)));}
 // Klinge vom Griff zur Spitze abtasten: erster berührter Körperteil
 export function bladeContact(capsules,hilt,dir,from=.2,to=BLADE){
@@ -83,6 +83,6 @@ export function createHorde(rig,plate,{neu,frei,denker,rnd=Math.random,plaetze=6
     if(!P.alive){if(m.winner===null){m.winner=1;m.endT=m.t;}return m.ev;}
     if(m.pause>0){if((m.pause-=dt)<=0){if(!m.start){m.lv++;}m.start=false;welle();}return m.ev;}
     if(m.offen>0){if(L.length<gleichzeitig(m.lv)&&(spawn-=dt)<=0){auftritt();spawn=.5+rnd();}}
-    else if(!lebt().length){m.pause=2.8;P.body=verbinden(P.body);P.stam=100;m.ev.push({type:'geschafft',lv:m.lv});}
+    else if(!lebt().length){m.pause=2.8;P.heilen();m.ev.push({type:'geschafft',lv:m.lv});}
     return m.ev;};
   return m;}

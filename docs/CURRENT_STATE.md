@@ -36,3 +36,6 @@ Ritter neu aufgebaut (tools/figuren/heilen.py): geschlossene, glatte Oberfläche
 ## 0.11 – Neue Schwertbewegungen, einfacher Editor
 Acht neue Bewegungen aus freien CC0-Paketen (tools/bewegungen): weiter Rundhieb, Hieb von unten, tiefer Drehschlag, Sprung-Wuchtschlag, Überkopfhieb, Rückhand, Wirbel, Tritt. Jeder Befehl hat mehrere Schlagarten (ARTEN in fighter.mjs), nie zweimal dieselbe hintereinander; Gegner nutzen sie auch. Block + Schlag = Tritt, bricht die Deckung.
 Auf Wunsch des Besitzers: gleicher Körperbau und gleiche Größe für alle, nur echte Farben (STAHL, ZIER, STOFF, LEDER in helden.mjs; `stimmig` erzwingt das, auch für alte Speicherstände), Schwerter ohne Farbwahl (src/graphics/schwerter.mjs, fünf fertige Entwürfe, je drei Netze). Schwierigkeit neu abgestimmt (Normal, ordentlicher Spieler: 83 % bei Gegner 1 bis 38 % bei Gegner 8). 56 Tests bestanden, alle Modi in Chrome mit Software-Grafik durchgespielt. Offen: echtes iPhone, Klang nach Gehör.
+
+## 0.11.1
+Massaker: nach jeder geschafften Welle volles Leben, volle Ausdauer, alle Wunden und Folgen weg (`heilen` in fighter.mjs). Große Ansage überdeckt die kleine Meldung nicht mehr. 57 Tests bestanden.

@@ -61,7 +61,7 @@ async function boot(){
   const pan=p=>clamp((p[0]-(camT?.[0]??0))*.22,-.65,.65);
   function events(ev){const bm=blutMenge(),spr=(p,d,n,...r)=>{if(bm)fx.spray(p,d,Math.max(1,n*bm|0),...r);};for(const e of ev){
     if(e.type==='weg'){dust(e.at,14);stuempfe=stuempfe.filter(q=>figs[e.who]!==null&&q.f.wegT!==undefined&&q.f.wegT<4.5||!q.f.body.down);drips=drips.filter(d=>d.f.gezaehlt!==true||d.f.wegT<4.5);continue;}
-    if(e.type==='welle'){if(truppe.lv!==e.lv)truppe={lv:e.lv,b:bande(e.lv)};ansage('Welle '+e.lv);melde(truppe.b.n,true,2);sound.los();continue;}if(e.type==='geschafft'){ansage('Welle '+e.lv+' geschafft',1.6);setBestes(e.lv);melde('Du verbindest deine Wunden.',true,2.4);for(const p of document.querySelectorAll('#koerperA path'))p.removeAttribute('style');for(const w of match.F[0].body.wounds)koerper(0,w.zone);continue;}
+    if(e.type==='welle'){if(truppe.lv!==e.lv)truppe={lv:e.lv,b:bande(e.lv)};ansage('Welle '+e.lv);melde(truppe.b.n,true,2);sound.los();continue;}if(e.type==='geschafft'){ansage('Welle '+e.lv+' geschafft',1.6);setBestes(e.lv);melde('Volles Leben, alle Wunden geheilt.',true,2.4);figs[0].reset();drips=drips.filter(d=>d.f!==match.F[0]);rot=0;for(const p of document.querySelectorAll('#koerperA path'))p.removeAttribute('style');continue;}
     if(e.type==='auftritt'){klammern(match.F[e.who],figs[e.who]);atemT[e.who]=1;continue;}if(e.type==='besiegt'){if(!Object.keys(match.F[e.who]?.ab??{}).length)melde(match.besiegt+' besiegt',true,1.2);continue;}
     const f=match.F[e.who??e.by??0];if(!f)continue;const at=e.at??e.point??[f.p[0],1.2,0],pn=pan(at),selbst=e.who===0;
     if(e.type==='schwung')sound.schwung(pn,f.plate,e.heavy,e.stich);

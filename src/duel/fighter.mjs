@@ -77,6 +77,8 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     f.clutch=q!=='kopf'&&q!=='wade'&&zone!=='oberarmL'&&zone!=='unterarmL'?{zone,until:f.time+(q==='hals'?99:q==='bauch'?5:2.4)}:null;
     interrupt('getroffen',{kopf:.8,hals:1.05,brust:.62,bauch:.85,schulter:.5,oberarm:.42,unterarm:.46,schenkel:.55,wade:.8}[q]*(.65+.4*depth),{zone,part:q,S,kind});
     if(f.body.down)f.collapse(dir,zone);else if(f.body.disarmed&&!f.gaveUp)f.surrender();};
+  // Nach jeder Welle: volles Leben, volle Ausdauer, alle Wunden und Folgen weg
+  f.heilen=()=>{if(!f.alive)return;f.body=createBody();f.stam=100;f.dizzy=f.knieT=f.openT=0;f.knieS=f.clutch=null;f.gurT=undefined;};
   // Glied ab: ohne Bein stürzt er und kriecht, ohne Schwertarm bricht er zusammen. Beides verblutet.
   f.trennen=(teil,zone,depth,dir,swing)=>{if(f.ab[teil])return false;f.body=addWound(f.body,zone,'schnitt',depth,.35);f.body={...f.body,down:false,disarmed:false,blood:clamp(f.body.blood,34,72)};f.ab[teil]={zone,t:0};const S=teil.slice(-1),d2=norm(add(mul(dir,.5),swing??dir));
     f.sp.chest.v=add(f.sp.chest.v,mul(d2,3.4));f.sp.head.v=add(f.sp.head.v,mul(d2,3));f.push=mad(f.push,dir,1.1);f.openT=2;
