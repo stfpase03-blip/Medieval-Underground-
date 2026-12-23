@@ -6,7 +6,7 @@ const stand=async()=>{
 // Neu laden nur im Hauptmenü, nie im Kampf oder im Editor.
 export const darfNeuLaden=(d=document)=>{
   const zu=id=>{const e=d.getElementById(id);return !e||e.hidden;};
-  return !zu('menu')&&['help','opt','ed','vs','ende','boot'].every(zu);
+  return !zu('menu')&&['help','opt','ed','vs','ende','boot','story'].every(zu);
 };
 export function starteWebApp(){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});

@@ -40,7 +40,7 @@ export function editor(api){let D=held(),reiter='Rüstung',warte=0;const el=$('#
 // ---------- Hauptmenü ----------
 export function menue(api){let sicher=0;
   const los=(id,f)=>{$(id).onclick=()=>{api.klick();f();};};
-  los('#go',()=>api.start('liga'));los('#mz',()=>api.start('massaker'));los('#tr',()=>api.start('training'));los('#kf',api.editor);for(const i of ['#st','#st2','#st3'])los(i,()=>einstellungen());
+  los('#go',()=>api.start('liga'));los('#sy',api.story);los('#mz',()=>api.start('massaker'));los('#tr',()=>api.start('training'));los('#kf',api.editor);for(const i of ['#st','#st2','#st3'])los(i,()=>einstellungen());
   los('#hw',()=>hilfe(false));los('#hx',()=>{$('#help').hidden=true;api.weiter();});los('#hm',()=>{$('#help').hidden=true;api.menue();});
   $('#lr').onclick=()=>{api.klick();if(!sicher){sicher=1;$('#lr').textContent='Wirklich? Nochmal tippen';setTimeout(()=>{sicher=0;$('#lr').textContent='Liga von vorn';},2600);}else {setStufe(0);sicher=0;$('#lr').textContent='Liga von vorn';auffrischen();}};
   document.addEventListener('click',e=>{if(e.target.closest?.('#opt button,#ed button'))api.klick();});auffrischen();}

@@ -10,6 +10,9 @@ export function helmBauen(B,s,art,K,mat,L){const o=[],stahl=mat('helm',L.helmf??
   if(art==='topf'){const y=K.y0+.0,t=K.top+.004;add(form(dreh(B,s,[[1.16,y-.012],[1.3,y+.05],[1.3,t-.085],[1.12,t-.022],[.62,t+.004],[0,t+.01]])),stahl);const dunkel=mat('schlitz','#0a0a0c',0,1),v=K.zc+K.rz*1.3,a=y+(t-y)*.56;
     for(const q of [-1,1]){const b=add(B.MeshBuilder.CreateBox('schlitz',{width:K.rx*.72,height:.017,depth:.02},s),dunkel);b.position.set(q*K.rx*.46,a,v-.0065);b.rotation.y=q*.42;}
     const l=add(B.MeshBuilder.CreateBox('kreuz',{width:.016,height:t-y-.03,depth:.012},s),zier);l.position.set(0,(t+y)/2-.012,v+.002);for(const q of [-1,1]){const c=add(B.MeshBuilder.CreateBox('kreuz',{width:K.rx*.95,height:.014,depth:.012},s),zier);c.position.set(q*K.rx*.44,a+.021,v-.008);c.rotation.y=q*.42;}h=.02;}
+  // Krone des Königs: Reif mit acht Zacken
+  if(art==='krone'){const gold=mat('krone','#d0a33c',.85,.28),y=K.top-.07,R=1.07;add(form(dreh(B,s,[[R,y-.012],[R+.05,y-.006],[R+.04,y+.03],[R+.06,y+.036],[R+.02,y+.042],[R-.03,y+.03],[R-.03,y-.012]])),gold);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.sin(a)*K.rx*(R+.015),z=K.zc+Math.cos(a)*K.rz*(R+.015),c=add(B.MeshBuilder.CreateCylinder('zacke',{height:.045,diameterTop:.004,diameterBottom:.034,tessellation:4},s),gold);c.position.set(x,y+.058,z);c.rotation.y=a+Math.PI/4;const k=add(B.MeshBuilder.CreateSphere('perle',{diameter:.017,segments:10},s),gold);k.position.set(x,y+.083,z);}h=.09;}
   return {o,h};}
 // Hand aus gebogenen Fingern. Ursprung = Handgelenk, z = Finger, y = Daumenseite, x = Handfläche (rechts) – links gespiegelt.
 // faust: Finger umschließen den Griff, der genau durch GRIFF läuft (passt zu wristOf in fighter.mjs). Sonst lockere Hand.

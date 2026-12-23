@@ -42,3 +42,7 @@ Massaker: nach jeder geschafften Welle volles Leben, volle Ausdauer, alle Wunden
 
 ## Web-App über GitHub Pages
 Manifest, App-Symbol, Vollbild ohne Ränder (src/app/web-app.css) und automatische Updates (sw.js, src/app/web-app.mjs). GitHub Pages soll den Branch claude/duell-stichwunden ausliefern: Jeder Push dorthin ist danach live. Die App erkennt neue Stände an `last-modified` und lädt nur im Hauptmenü neu, nie im Kampf oder Editor. Keine Versionsnummern nötig. Außerhalb von github.io (z. B. Claude-Vorschau) ist das Ganze inaktiv. In Chrome geprüft: Start, Update mit geändertem Code, kein Neuladen im Kampf, Start ohne Netz. Offen: echtes iPhone. Pages braucht bei kostenlosem GitHub ein öffentliches Repository; das stellt nur der Besitzer selbst um.
+
+## 0.12 – Story: Auftrag vom König
+Neue Kachel „Story“ im Menü. Erste Szene (src/spiel/story.mjs, AUFTRAG): in der Spielgrafik gefilmt, der eigene Kämpfer trifft den König, Rückblick bei Nacht auf den Schwarzen Ritter, Schwur, Schlusskarte. Antippen = weiter, sonst läuft sie von selbst; „Überspringen“ oben rechts. Neue Szenen: Liste mit Kamera, Text und Haltungen anlegen, `createSzene` spielt sie ab; `f.szene` in fighter.mjs überschreibt die Kampfhaltung. Krone = Helmart `krone` (nicht im Editor wählbar). Keine Sprachausgabe, die Prinzessin ist noch nicht zu sehen. 59 Tests bestanden, quer und hoch in Chrome angesehen; echtes iPhone offen.
+Plan des Besitzers: Ritter rettet die Prinzessin durch mehrere Welten mit eigenen Gegnern. Erst Welt 1 perfekt, dann die nächste.

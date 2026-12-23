@@ -152,18 +152,19 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     if(f.dying?.ergibt){const q=smooth(f.dying.t/.6);Object.assign(g,{hilt:[-.3,.8,.22],pitch:.12+.12*q,head:.35*q,crouch:.1+.36*q,twist:0,hips:0,rate:7});}
     else if(f.dying){const q=smooth(f.dying.t/.55);Object.assign(g,{hilt:[-.3,.8-.25*q,.22],dir:[-.1,-.35,.9],pitch:.25+.3*q,head:.5*q+.2,crouch:.1+.36*q,twist:-.05,hips:-.05,rate:8});}
     if(e.kneel&&!f.dying){g.crouch=.4;g.pitch+=.08;}
+    if(f.szene){const c0=g.crouch;Object.assign(g,f.szene);if(f.szene.kniet)g.crouch=Math.max(g.crouch,c0);}
     return g;};
   const schritte=(dt,e,mv,speed,kn,weak)=>{const a=f.act,lunge=a?.k==='stich'&&(a.phase==='stoss'||a.phase==='halt'),kl=f.dying||e.kneel;
     for(const S of ['L','R']){const l=f.legs[S],O=f.legs[S==='L'?'R':'L'],inj=S==='L'?e.legL:e.legR;let h=home(S);
       if(l.t>=1&&l.at[1]>0){l.at[1]=Math.max(0,l.at[1]-dt*2.5);l.pitch*=.8;}
       if(lunge)h=S==='L'?[.15,0,.52]:[-.16,0,-.38];
       if(kn){const hinten=kl||f.knieS===S;h=[S==='L'?.14:-.14,0,hinten?(S==='L'?-.36:-.4):.24];}
-      if(f.won)h=[h[0]*.9,0,h[2]*.35];
+      if((f.won||f.szene)&&!kn)h=[h[0]*(f.szene?.75:.9),0,h[2]*.35];
       const target=toW(h,mad(f.p,mv,.16)),drift=len(sub([target[0],0,target[2]],[l.at[0],0,l.at[2]]));
       if(l.t>=1&&O.t>=(speed>1.7?.6:.98)&&drift>(speed>.25||lunge?.13:.2)){l.from=l.at.slice();l.t=0;l.dur=clamp(.33-.07*speed,.15,.32)*(1+.35*inj)*(1+.3*weak);l.h=(.06+.035*speed)*(1-.75*inj);}
       if(l.t<1){l.t=Math.min(1,l.t+dt/l.dur);const q=smooth(l.t),z=mad(target,mv,l.dur*(1-l.t)*.5);l.at=lerp(l.from,z,q);l.at[1]=Math.sin(Math.PI*l.t)*l.h;l.pitch=Math.sin(Math.PI*l.t)*.35*(l.t<.5?1:-.6);
         if(l.t>=1){l.at[1]=0;l.pitch=0;f.ev.push({type:'schritt',at:l.at.slice(),v:speed,drag:inj});}}
-      l.yaw+=turn(l.yaw,f.yaw+(S==='L'?.06:-.62)*(f.won?.4:1))*damp(l.t<1?16:2,dt);}};
+      l.yaw+=turn(l.yaw,f.yaw+(S==='L'?.06:-.62)*(f.won||f.szene?.4:1))*damp(l.t<1?16:2,dt);}};
   const clipFuesse=(dt,e)=>{const a=f.act,K=a.rec??a.m.clip,o=clipAt(K,a.u);
     if(a.fk!==K){a.fk=K;a.ft=0;a.f0={L:f.legs.L.at.slice(),R:f.legs.R.at.slice()};a.fz={};}
     a.ft+=dt;const bl=smooth(a.ft/.13);
@@ -227,7 +228,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     // --- linke Hand: frei, an der Wunde oder schlaff ---
     let clW=0,clP=null;if(f.clutch){const zu=a?.angriff||f.guard;clP=f.clutchAt?.()??null;clW=zu||f.time>f.clutch.until||e.armL>=.5?0:1;if(f.time>f.clutch.until&&f.clutchW<.02)f.clutch=null;}
     f.clutchW=mix(f.clutchW,clP?clW:0,damp(8,dt));
-    const hang=e.armL>=.5?[.03,-.5,.1]:f.dying?.ergibt?[.3,-.1,.34]:f.won||f.dying?[.14,-.47,.12]:a?.k==='stich'?[.36,.02,-.38]:a?.k==='weg'?[.42,-.12,.1]:[.27,-.27+.02*Math.sin(t*1.9),.24];
+    const hang=f.szene?f.szene.hand:e.armL>=.5?[.03,-.5,.1]:f.dying?.ergibt?[.3,-.1,.34]:f.won||f.dying?[.14,-.47,.12]:a?.k==='stich'?[.36,.02,-.38]:a?.k==='weg'?[.42,-.12,.1]:[.27,-.27+.02*Math.sin(t*1.9),.24];
     let lw=add(torso.shL,rotW(hang));f.lh=f.lh?lerp(f.lh,sub(lw,torso.shL),damp(10,dt)):sub(lw,torso.shL);lw=add(torso.shL,f.lh);
     if(Q&&e.armL<.5)lw=lerp(lw,toW(add(Q.hl,[0,0,.08])),W);
     let lF=norm(add(norm(sub(lw,torso.shL)),rotW([0,-.1,.35]))),lT=fwd();

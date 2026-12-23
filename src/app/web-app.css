@@ -1,6 +1,6 @@
 /* Nur als App vom Startbildschirm: ganzer Bildschirm, keine Streifen am Rand. */
 @media (display-mode:standalone),(display-mode:fullscreen){
   html{background:#120f0d}
-  html,body,#arena,#schmerz,#menu,#boot,#vs,#help,#opt,#ende{width:100vw;height:100vh}
+  html,body,#arena,#schmerz,#menu,#boot,#story,#vs,#help,#opt,#ende{width:100vw;height:100vh}
   #ed{height:100vh}
 }

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Grenze+Gotisch:wght@700&family=Inter:wght@400;500;600;700&family=Permanent+Marker&display=swap">
 <link rel="stylesheet" href="./src/mobile/game.css">
 <link rel="stylesheet" href="./src/ui/menue.css">
+<link rel="stylesheet" href="./src/ui/story.css">
 <link rel="stylesheet" href="./src/app/web-app.css">
 </head>
 <body>
@@ -38,6 +39,7 @@
     <div class="mico"><button class="ib" id="hw" aria-label="Steuerung"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/></svg></button><button class="ib" id="st" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/></svg></button></div></header>
   <div class="grid">
     <button class="tile big" id="go"><svg class="art" viewBox="0 0 300 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#0b0c0f"><circle cx="96" cy="66" r="18"/><path d="M84 50h24l4 12H80zM72 92c12-8 36-8 46 2l22 22 34-14 5 10-40 20-24-14-2 34 22 60 4 48h-20l-10-44-20-34-14 34-20 44H34l24-60 10-46z"/><path d="M172 104L262 58l4 6-90 48z"/><circle cx="214" cy="76" r="18"/><path d="M202 62h24l6-14-18 6-18-6zM240 100c-12-8-36-6-46 4l-16 26-30-22-7 8 34 32 26-14 2 32-18 58-6 38h20l14-38 14-32 16 30 14 40h20l-16-56-10-44z"/><path d="M146 112L78 44l5-5 69 67z"/></g></svg><div class="tt"><small>1 gegen 1 · Liga</small><b>Kampf starten</b><span id="lg"></span><em class="go">Los</em></div></button>
+    <button class="tile breit" id="sy"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="#efe7d8"><path d="M112 88l-10-52 24 20 18-34 18 34 24-20-10 52zM112 94h64v10h-64z"/></g></svg><div class="tt"><small>Abenteuer</small><b>Story</b><span>Rette die Prinzessin</span></div></button>
     <button class="tile" id="mz"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#efe7d8"><path d="M96 8l8-6 0 74h-8zM86 74h28v7H86zM96 81h8v20h-8z" transform="rotate(38 100 60)"/><path d="M96 8l8-6 0 74h-8zM86 74h28v7H86zM96 81h8v20h-8z" transform="rotate(-38 100 60)"/></g></svg><div class="tt"><small>Wellen</small><b>Massaker</b><span id="mzs"></span></div></button>
     <button class="tile" id="tr"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#efe7d8"><circle cx="130" cy="24" r="14"/><path d="M112 42h36l6 44h-48zM70 48h120v10H70zM126 86h8v34h-8z"/></g></svg><div class="tt"><small>Üben</small><b>Training</b><span>Ohne Blutverlust</span></div></button>
     <button class="tile breit" id="kf"><svg class="art" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="#efe7d8"><path d="M120 100V52c0-22 14-36 32-36s32 14 32 36v48l-26 10V66h22v-8h-56v8h22v44z"/><path d="M150 16c-6-14-26-16-38-6 14-2 24 2 30 10z"/></g></svg><div class="tt"><small>Dein Charakter</small><b>Gestalten</b><span id="kfs"></span></div></button>
@@ -45,6 +47,11 @@
   <div class="mfoot"><button id="lr">Liga von vorn</button><button id="st2">Einstellungen</button></div>
 </div>
 <div id="ed" hidden></div>
+<div id="nacht"></div>
+<div id="story" hidden><div id="blende"><b>Rette die Prinzessin</b></div>
+  <button id="ueber">Überspringen</button>
+  <div id="rede" aria-live="polite"><b></b><p></p><i aria-hidden="true"></i></div>
+  <div id="kap" hidden><h2></h2><p>Welt 1 ist noch in Arbeit.</p><div><button class="btn" id="synoch">Nochmal ansehen</button><button class="btn m" id="syzu">Menü</button></div></div></div>
 <div id="help" hidden><div class="pin"><h2>Steuerung</h2>
   <dl><dt>Schlag</dt><dd>Mehrmals tippen: Schlagfolge</dd><dt>Vor + Schlag</dt><dd>Stich</dd><dt>Zurück + Schlag</dt><dd>Weiter Hieb</dd><dt>Hoch + Schlag</dt><dd>Auf den Hals</dd><dt>Runter + Schlag</dt><dd>Aufs Bein</dd><dt>Block</dt><dd>Halten. Kurz vor dem Treffer: perfekte Abwehr</dd><dt>Block + Schlag</dt><dd>Tritt: bricht die Deckung</dd><dt>2× vor / zurück</dt><dd>Sprung</dd></dl>
   <div class="row"><button class="btn m" id="hx">Zurück</button><button class="btn" id="st3">Einstellungen</button><button class="btn" id="hm" hidden>Menü</button></div></div></div>
