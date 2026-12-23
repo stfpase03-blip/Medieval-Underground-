@@ -46,3 +46,8 @@ Manifest, App-Symbol, Vollbild ohne Ränder (src/app/web-app.css) und automatisc
 ## 0.12 – Story: Auftrag vom König
 Neue Kachel „Story“ im Menü. Erste Szene (src/spiel/story.mjs, AUFTRAG): in der Spielgrafik gefilmt, der eigene Kämpfer trifft den König, Rückblick bei Nacht auf den Schwarzen Ritter, Schwur, Schlusskarte. Antippen = weiter, sonst läuft sie von selbst; „Überspringen“ oben rechts. Neue Szenen: Liste mit Kamera, Text und Haltungen anlegen, `createSzene` spielt sie ab; `f.szene` in fighter.mjs überschreibt die Kampfhaltung. Krone = Helmart `krone` (nicht im Editor wählbar). Keine Sprachausgabe, die Prinzessin ist noch nicht zu sehen. 59 Tests bestanden, quer und hoch in Chrome angesehen; echtes iPhone offen.
 Plan des Besitzers: Ritter rettet die Prinzessin durch mehrere Welten mit eigenen Gegnern. Erst Welt 1 perfekt, dann die nächste.
+
+## 0.13 – Größere Karte, kein Feststecken am Rand
+Duell/Training ±12 m (vorher 5,4), Massaker Spieler ±10 (4,2), Gegner ±15,4 (`FELD` in duel.mjs). Dorf nach beiden Seiten verlängert: Endhäuser 11 m nach außen, je Seite eine Hauskopie im selben Netz (village() in stage.mjs), mehr Wiese, Bäume, Büsche.
+Am Rand (`amRand`, f.rand): Stöße nach außen gehen an den Angreifer zurück, 1,5-fache Erholung, 2× vor = am Gegner vorbeischlüpfen (kostet keine Kraft, auch kurz nach einem Treffer, kurz unverwundbar). Gegner nutzen das auch; Hinweis im Kampf. Gemessen, Start am Rand mit wenig Kraft (KI gegen KI, 160 Kämpfe): vorher 20 befreit (im Schnitt nach 18,5 s), jetzt fast alle (nach rund 3 s).
+Idee des Besitzers, noch nicht entschieden: Verfolgerkamera von hinten mit freier Bewegung.

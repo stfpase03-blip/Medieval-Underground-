@@ -55,7 +55,10 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     f.stam=Math.max(0,f.stam-m.cost*(plate?1.08:1));
     f.act={k:kind,m,angriff:true,clip:!!m.clip,t:0,u:m.skip&&!chain?m.skip:0,aim,hit:false,frisch:.62+.38*clamp(f.stam/45),sp:1/(e.handling*(plate?.94:1)*(.62+.38*clamp(f.stam/45))),lunge:0,phase:'aus',ry:rnd()};f.clutch=null;f.buf=null;f.letzt=m.clip;return true;};
   f.queue=(kind,aim)=>{if(f.act?.angriff)f.buf={kind,aim,t:.55};};
-  f.dodge=(mx,mz)=>{const a=f.act;if(!f.alive||a&&!(a.angriff&&a.phase==='zurueck')||f.stam<10||f.fx.kneel||f.knieT>.1)return false;f.stam-=10;
+  f.dodge=(mx,mz)=>{const a=f.act;
+    // Am Kartenrand eingekesselt: nach vorn ausweichen heißt am Gegner vorbeischlüpfen. Kostet keine Kraft und geht auch kurz nach einem Treffer.
+    if(f.rand&&mz>0&&f.alive&&f.knieT<=.1&&!f.fx.kneel&&(!a||['getroffen','benommen','abgelenkt'].includes(a.k)&&a.t>.2||a.angriff&&a.phase==='zurueck')){const s=rnd()<.5?-1:1;f.act={k:'weg',t:0,d:[f.p[0]>0?-1:1,0,0],durch:true,v:(f.rand+1.15)/.293,quer:mul(left(),s*3.1)};f.buf=null;f.push=[0,0,0];f.ev.push({type:'sprung',durch:true});return true;}
+    if(!f.alive||a&&!(a.angriff&&a.phase==='zurueck')||f.stam<10||f.fx.kneel||f.knieT>.1)return false;f.stam-=10;
     const l=Math.hypot(mx,mz);f.act={k:'weg',t:0,d:rotW(l>.2?[mx/l,0,mz/l]:[0,0,-1])};f.ev.push({type:'sprung'});return true;};
   const interrupt=(k,dur,x={})=>{f.act={k,t:0,dur,...x};f.guard=false;f.guardT=0;f.buf=null;};
   f.parried=(perfekt)=>{interrupt('abgelenkt',perfekt?.85:.42);f.openT=perfekt?1:.5;f.sp.armR.v=add(f.sp.armR.v,add(mul(left(),(perfekt?3.4:2)*(rnd()<.5?-1:1)),[0,perfekt?2:.8,0]));f.sp.chest.v=mad(f.sp.chest.v,fwd(),perfekt?-2.2:-1);if(perfekt)f.push=mad(f.push,fwd(),-1.2);};
@@ -96,7 +99,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     const nAb=Object.keys(f.ab).length;if(nAb&&!f.body.down){for(const k in f.ab)f.ab[k].t+=dt;const b=Math.max(0,f.body.blood-dt*(f.kriecht?6.5:f.ab.armR?11:5)*(1+.6*(nAb-1)));f.body={...f.body,blood:b,down:b===0,cause:b===0?'blut':f.body.cause};if(b===0)f.collapse(null,'blut');}
     for(const n of ['openT','stopT','dizzy','knieT'])f[n]=Math.max(0,f[n]-dt);
     if(f.buf&&(f.buf.t-=dt)<0)f.buf=null;
-    if(f.alive)f.stam=Math.min(100,f.stam+dt*(f.guard?7:f.act?5:24)*e.breath);
+    if(f.alive)f.stam=Math.min(100,f.stam+dt*(f.guard?7:f.act?5:24)*(f.rand?1.5:1)*e.breath);
     if(f.dying)f.dying.t+=dt;
     const to=sub(opp.p,f.p),d=f.dz=Math.hypot(to[0],to[2]);
     if(f.kriecht){if(f.alive&&f.kr.t>1)f.yaw+=clamp(turn(f.yaw,Math.atan2(-to[0],-to[2]+.35*Math.sin(f.kr.ph))),-1.1*dt,1.1*dt);}else if(f.alive&&opp.alive)f.yaw+=turn(f.yaw,Math.atan2(to[0],to[2]))*damp(f.act?.angriff?4:9,dt);
@@ -117,7 +120,8 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
         const ph=a.phase;a.phase=a.t<w?'aus':a.t<sE?'stoss':a.t<sE+ST.h?'halt':'zurueck';if(a.phase==='stoss'&&ph==='aus')f.ev.push({type:'schwung',stich:true});
         if(a.phase==='zurueck'){f.openT=Math.max(f.openT,.05);if(a.pull&&!a.pulled){a.pulled=true;f.ev.push({type:'gezogen',hit:a.pull});}if(f.buf&&a.t>sE+ST.h+.12)f.start('schlag2',f.buf.aim,true);}
         if(f.act===a&&a.t>sE+ST.h+ST.r*a.sp)f.act=null;
-      }else if(a.k==='weg'){hart=true;v=mul(a.d,4.6*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
+      }else if(a.k==='weg'&&a.durch){hart=true;const q=clamp(a.t/.46)*Math.PI;v=add(mul(a.d,a.v*Math.sin(q)),mul(a.quer,Math.cos(q)));if(a.t>.5)f.act=null;}
+      else if(a.k==='weg'){hart=true;v=mul(a.d,4.6*e.speed*Math.sin(clamp(a.t/.3)*Math.PI));if(a.t>.34)f.act=null;}
       else if(a.t>a.dur)f.act=null;
     }else if(f.alive&&!f.won&&f.knieT<=0)v=rotW([0,0,clamp(cmd.mz||0,-1,1)*(plate?1.95:2.2)*e.speed*(f.guard?.5:1)*(e.kneel?.3:1)*((cmd.mz||0)<0?.85:1)]);
     if(f.kriecht)v=f.alive&&f.kr.t>.9?mul(fwd(),.50*clamp(f.body.blood/40,.25,1)*Math.max(0,Math.sin(f.kr.ph*2))):[0,0,0];

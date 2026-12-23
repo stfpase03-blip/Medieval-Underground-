@@ -33,7 +33,7 @@ export function createKern(m,rnd=Math.random){const F=m.F;
     if(a.m.tritt){ // Tritt: bricht die Deckung und stößt weg, verletzt aber kaum
       const vor=A.fwd(),z=ziele.filter(j=>F[j]&&F[j].alive&&!F[j].rag).map(j=>({D:F[j],j,d:sub(F[j].p,A.p)})).filter(o=>len(o.d)<1.62&&dot(o.d,vor)>0).sort((p,q)=>len(p.d)-len(q.d))[0];if(!z)return;a.hit=true;const D=z.D,at=add(lerp(A.p,D.p,.72),[0,.95,0]),deckung=D.guard;
       D.daze(vor,deckung?1.5:.9);D.push=mad(D.push,vor,D.plate?1.7:2.5);D.openT=Math.max(D.openT,deckung?1.05:.55);D.guardT=0;D.body={...D.body,blood:Math.max(1,D.body.blood-2)};m.ev.push({type:'tritt',at,by:i,who:j0(z),deckung,dir:vor});return;}
-    const Z=ziele.filter(j=>F[j]&&!F[j].rag&&!a.schon?.has(j)).map(j=>({j,D:F[j],caps:F[j].capsules()}));if(!Z.length)return;const n=a.clip?9:1,vt=sub(mad(neu.p,neu.dir,BLADE),mad(alt.p,alt.dir,BLADE)),swing=len(vt)>1e-4?norm(vt):A.fwd();
+    const Z=ziele.filter(j=>F[j]&&!F[j].rag&&!F[j].act?.durch&&!a.schon?.has(j)).map(j=>({j,D:F[j],caps:F[j].capsules()}));if(!Z.length)return;const n=a.clip?9:1,vt=sub(mad(neu.p,neu.dir,BLADE),mad(alt.p,alt.dir,BLADE)),swing=len(vt)>1e-4?norm(vt):A.fwd();
     for(let q=1;q<=n;q++)for(const {j,D,caps} of Z){const u=q/n,p=lerp(alt.p,neu.p,u),dir=norm(lerp(alt.dir,neu.dir,u)),tip=mad(p,dir,BLADE),c=bladeContact(caps,p,dir);
       if(D.guard&&D.guardT>.03){const nah=c||a.k==='stich'&&len(sub(tip,D.pose.torso.mid))<.5||Math.abs(tip[0]-D.p[0])<.42&&tip[1]>.4&&tip[1]<2;if(nah){parade(A,D,a,D.sword?lerp(mad(p,dir,BLADE*.7),mad(D.sword.p,D.sword.dir,BLADE*.45),.6):tip,a.k==='stich'?dir:norm(add(A.fwd(),mul(swing,.3))),i,j);return;}}
       if(!c||a.k==='stich'&&c.rest<.05)continue;
@@ -42,12 +42,15 @@ export function createKern(m,rnd=Math.random){const F=m.F;
       // Schwere Hiebe gehen durch mehrere Gegner
       if(ziele.length>1&&(a.m.heavy)&&(a.schon??=new Set()).add(j).size<3)a.hit=false;return;}};
   return hit;}
-const trennen=(A,B)=>{const d=sub(B.p,A.p),l=len(d)||1e-6;if(l<.92){const n=mul(d,(.92-l)/l*.5);A.p=sub(A.p,n);B.p=add(B.p,n);}};
+// Kartenrand: wer dort steht, wird nicht weiter hineingedrückt, der Angreifer prallt zurück. f.rand = Abstand zum Gegner, wenn eingekesselt.
+export const FELD={duell:12,held:10,horde:15.4};
+export function amRand(f,g){const s=Math.sign(f.p[0]),d=g?.alive?(f.p[0]-g.p[0])*s:0;f.rand=f.alive&&!f.act?.durch&&Math.abs(f.p[0])>f.grenze-.9&&d>0&&d<2.7?d:0;if(f.rand&&f.push[0]*s>0){const w=f.push[0];f.push=[0,f.push[1],f.push[2]];g.push=[g.push[0]-w*1.15,g.push[1],g.push[2]];}}
+const trennen=(A,B)=>{if(A.act?.durch||B.act?.durch)return;const d=sub(B.p,A.p),l=len(d)||1e-6;if(l<.92){const n=mul(d,(.92-l)/l*.5);A.p=sub(A.p,n);B.p=add(B.p,n);}};
 export function createMatch(rigs,armour,rnd=Math.random,opt=[{},{}]){
-  const F=[createFighter(rigs[0],{plate:armour[0],p:[-1.5,0],yaw:Math.PI/2,seed:3+rnd()*1e4|0,...opt[0]}),createFighter(rigs[1],{plate:armour[1],p:[1.5,0],yaw:-Math.PI/2,seed:9+rnd()*1e4|0,...opt[1]})];
+  const F=[createFighter(rigs[0],{plate:armour[0],p:[-1.5,0],yaw:Math.PI/2,grenze:FELD.duell,seed:3+rnd()*1e4|0,...opt[0]}),createFighter(rigs[1],{plate:armour[1],p:[1.5,0],yaw:-Math.PI/2,grenze:FELD.duell,seed:9+rnd()*1e4|0,...opt[1]})];
   const m={F,winner:null,ev:[],t:0},hit=createKern(m,rnd);
   m.step=(dt,cmds)=>{m.t+=dt;m.ev=[];
-    F[0].update(dt,cmds[0],F[1]);F[1].update(dt,cmds[1],F[0]);
+    amRand(F[0],F[1]);amRand(F[1],F[0]);F[0].update(dt,cmds[0],F[1]);F[1].update(dt,cmds[1],F[0]);
     if(!F[0].rag&&!F[1].rag)trennen(F[0],F[1]);
     hit(0,[1]);hit(1,[0]);
     F.forEach((f,i)=>{for(const e of f.ev)m.ev.push({...e,who:e.who??i});});
@@ -63,16 +66,16 @@ export function createSchau(rig,plate,yaw=0){const f=createFighter(rig,{plate,p:
 // neu(platz,level) liefert {rig,plate,hart,ki} für einen Platz, frei(platz) gibt ihn zurück.
 export const wellenGroesse=lv=>3+2*lv,gleichzeitig=lv=>Math.min(3,1+Math.ceil(lv/2));
 export function createHorde(rig,plate,{neu,frei,denker,rnd=Math.random,plaetze=6,hart=1,abtrennen=()=>true}){
-  const F=[createFighter(rig,{plate,p:[0,0],yaw:Math.PI/2,seed:3+rnd()*1e4|0,hart:hart*.17,grenze:4.2})],P=F[0],m={F,winner:null,ev:[],t:0,horde:true,lv:1,offen:0,besiegt:0,pause:1.4,ziel:null,start:true},hit=createKern(m,rnd);let spawn=.4;
+  const F=[createFighter(rig,{plate,p:[0,0],yaw:Math.PI/2,seed:3+rnd()*1e4|0,hart:hart*.17,grenze:FELD.held})],P=F[0],m={F,winner:null,ev:[],t:0,horde:true,lv:1,offen:0,besiegt:0,pause:1.4,ziel:null,start:true},hit=createKern(m,rnd);let spawn=.4;
   const welle=()=>{P.hart=hart*Math.min(.75,.17+.035*(m.lv-1));m.offen=wellenGroesse(m.lv);spawn=.3;m.ev.push({type:'welle',lv:m.lv});};
   const lebt=()=>F.map((f,i)=>i&&f?.alive&&!f.kriecht?i:0).filter(Boolean),liegt=()=>F.map((f,i)=>i&&f?.alive&&f.kriecht?i:0).filter(Boolean);
-  const auftritt=()=>{let i=1;while(i<=plaetze&&F[i])i++;if(i>plaetze)return;const L=lebt(),n=q=>L.filter(k=>Math.sign(F[k].p[0]-P.p[0])===q).length;let s=rnd()<.5?-1:1;if(n(s)>n(-s))s=-s;const o=neu(i,m.lv),x=clamp(P.p[0]+s*5.6,-8.6,8.6);
-    const f=createFighter(o.rig,{plate:o.plate,p:[x,(rnd()-.5)*.8],yaw:-s*Math.PI/2,seed:9+rnd()*1e4|0,hart:o.hart,grenze:8.8});f.ki=denker(o.ki);f.trennbar=abtrennen();f.lane=0;F[i]=f;m.offen--;m.ev.push({type:'auftritt',who:i});};
+  const auftritt=()=>{let i=1;while(i<=plaetze&&F[i])i++;if(i>plaetze)return;const L=lebt(),n=q=>L.filter(k=>Math.sign(F[k].p[0]-P.p[0])===q).length;let s=rnd()<.5?-1:1;if(n(s)>n(-s))s=-s;const o=neu(i,m.lv),x=clamp(P.p[0]+s*5.6,.2-FELD.horde,FELD.horde-.2);
+    const f=createFighter(o.rig,{plate:o.plate,p:[x,(rnd()-.5)*.8],yaw:-s*Math.PI/2,seed:9+rnd()*1e4|0,hart:o.hart,grenze:FELD.horde});f.ki=denker(o.ki);f.trennbar=abtrennen();f.lane=0;F[i]=f;m.offen--;m.ev.push({type:'auftritt',who:i});};
   m.rest=()=>m.offen+lebt().length;
   m.step=(dt,cmds)=>{m.t+=dt;m.ev=[];const L=lebt(),cmd=cmds[0],vor=P.fwd()[0]>=0?1:-1,wunsch=Math.sign(cmd.mz||0)*vor;
     // Ziel: der Nächste, bevorzugt in Blickrichtung oder dort, wohin das Steuerkreuz zeigt
     let z=null,bd=1e9;for(const i of L){const d=F[i].p[0]-P.p[0],q=Math.abs(d)-(d*vor>0?.55:0)-(wunsch&&d*wunsch>0?.9:0);if(q<bd){bd=q;z=i;}}if(P.act?.angriff&&F[m.ziel]?.alive)z=m.ziel;m.ziel=z;
-    const T=z?F[z]:{p:[P.p[0]+vor*3,0,0],alive:true,aimPoint:()=>[P.p[0]+vor*2,1.2,0]};P.update(dt,cmd,T);
+    const T=z?F[z]:{p:[P.p[0]+vor*3,0,0],alive:true,aimPoint:()=>[P.p[0]+vor*2,1.2,0]};amRand(P,z?F[z]:null);P.update(dt,cmd,T);
     L.sort((a,b)=>Math.abs(F[a].p[0]-P.p[0])-Math.abs(F[b].p[0]-P.p[0]));const mit=m.lv<3?1:2;
     L.forEach((i,k)=>{const f=F[i],d=Math.abs(f.p[0]-P.p[0]);let c;if(k<mit||f.act){f.lane=0;c=d>3?{mz:1}:f.ki.think(dt,f,P);}else {f.lane=(i%2?-1:1)*.55;c={mz:d<2.7?-.8:d>3.4?.8:0,guard:d<2.4};}f.update(dt,c,P);});
     for(let i=1;i<F.length;i++)if(F[i]&&!L.includes(i))F[i].update(dt,{mz:0},P);

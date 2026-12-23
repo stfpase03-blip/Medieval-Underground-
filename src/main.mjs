@@ -77,7 +77,7 @@ async function boot(){
     const f=match.F[e.who??e.by??0];if(!f)continue;const at=e.at??e.point??[f.p[0],1.2,0],pn=pan(at),selbst=e.who===0;
     if(e.type==='schwung')sound.schwung(pn,f.plate,e.heavy,e.stich);
     else if(e.type==='schritt'){if(kampf()||match.szene)sound.schritt(pn,f.plate,e.drag,e.v);if(e.v>1.8)dust(e.at,2);}
-    else if(e.type==='sprung')sound.sprung(pn,f.plate);
+    else if(e.type==='sprung'){sound.sprung(pn,f.plate);if(e.durch){dust(f.p,8);if(selbst){eng=9;melde('Vorbeigeschlüpft!',true,1.2);}}}
     else if(e.type==='parade'){sound.parade(pn,e);sparks(at,e.perfekt||e.heavy?26:15);shake=Math.max(shake,e.heavy||e.broken?1:.5);if(e.perfekt){slowT=.12;slowZ=.4;punch=.6;if(e.by===0)melde('Perfekt abgewehrt!',true,1.2);}}
     else if(e.type==='tritt'){sound.stoss(pn,f.plate);dust(add(at,[0,-.8,0]),8);shake=Math.max(shake,e.deckung?1.4:.9);punch=.5;if(e.deckung){sparks(at,14);if(e.by===0)melde('Deckung gebrochen!',true,1.2);else if(selbst)melde('Deine Deckung ist gebrochen!',false,1.2);}}
     else if(e.type==='platte'){const o=figs[e.who].wound(e.w);sound.platte(pn,{heavy:e.heavy,stich:e.stich,kopf:e.part==='kopf'});sparks(f.fromBind(o.bone,o.pos),e.heavy?20:11);shake=Math.max(shake,e.heavy?1.1:.55);if(selbst)rot=.18;}
@@ -116,6 +116,8 @@ async function boot(){
     const t=lerp(pa,pb,.5),re=norm(cross(dir,[0,1,0])),vorn=mul(dir,-1),passt=q=>{const o=sub(q,t);return (Math.abs(dot(o,re))+rand)/ht-dot(o,vorn);};let dist=Math.max(passt(pa),passt(pb),hor?4.2:3.5);punch=mix(punch,0,damp(3.4,dt));finale=mix(finale,0,damp(match.winner!==null?.9:4,dt));dist*=1-.12*punch-.2*finale;
     const low=Math.min(a.pose.torso.mid[1],hor?9:b.pose.torso.mid[1]),T=[t[0],mix(.95,1.2,clamp(low/1.1))-(asp<.8?.2:0),t[2]],P=add(add(t,mul(dir,dist)),[0,1.02+.4*Math.sin(back),0]),w=hor?3.2:5;
     camP=camP?lerp(camP,P,damp(w,dt)):P;camT=camT&&camP!==P?lerp(camT,T,damp(w+1,dt)):T;shake=mix(shake,0,damp(8,dt));const k=E.shake?shake*.022:0,r=()=>(Math.random()-.5)*k;camera.position.set(camP[0]+r(),camP[1]+r(),camP[2]+r());camera.minZ=clamp(len(sub(camP,t))-2.6,.1,2.4);camera.setTarget(new B.Vector3(...camT));stage.frame(t[0],t[2],dt);}
+  // Hinweis, wenn man am Rand feststeckt
+  let eng=0;const engHinweis=dt=>{eng=Math.max(0,eng-dt);if(kampf()&&!match.schau&&match.F[0].rand&&!eng){eng=9;melde('Am Rand! 2× vor tippen: vorbeischlüpfen',false,2.6);}};
   function command(){const s=ctl.read(),f=match.F[0];if(!los)return {mz:0,guard:s.block};const vor=f.fwd()[0]>=0?1:-1,x=s.x*vor;
     if(s.dash)f.dodge(0,s.dash*vor>0?1:-1);
     if(s.schlag&&s.block){if(!f.act&&f.start('tritt'))ctl.done();}
@@ -132,7 +134,7 @@ async function boot(){
   const frame=dtR=>{const dt=clock.zeit(dtR);slowT-=dt;slow=mix(slow,slowT>0?slowZ:1,damp(slowT>0?34:12,dt));const h0=dt*slow*(match.schau?1:E.tempo);meldT-=dt;$('#meldung').style.opacity=clamp(meldT*3);
     if(vorlauf>0&&(vorlauf-=dt)<=0){los=true;ansage('Kampf!',.8);}
     clock.advance(h0,h=>{events(match.step(h,match.schau?[]:match.horde?[command()]:[command(),gegnerDenkt(h)]));bluten(h);});
-    match.F.forEach((f,i)=>{if(f&&figs[i]){figs[i].sync(f,h0,E.blut>0);for(const a of figs[i].teileTick(f,h0)){sound.teil(pan(a.at),a.w);if(blutMenge()){fx.splat(a.at[0],a.at[2],.07+.09*a.w,.2);fx.spray(a.at,[0,1,0],3+6*a.w|0,1.2,.8,.8);}}}});fx.update(h0);sparks.update(h0);dust.update(h0);if(match.szene)storyBild();view(dt);hud();
+    match.F.forEach((f,i)=>{if(f&&figs[i]){figs[i].sync(f,h0,E.blut>0);for(const a of figs[i].teileTick(f,h0)){sound.teil(pan(a.at),a.w);if(blutMenge()){fx.splat(a.at[0],a.at[2],.07+.09*a.w,.2);fx.spray(a.at,[0,1,0],3+6*a.w|0,1.2,.8,.8);}}}});fx.update(h0);sparks.update(h0);dust.update(h0);if(match.szene)storyBild();view(dt);engHinweis(dt);hud();
     if(!match.schau&&match.winner!==null&&!ended&&match.t-match.endT>(modus==='liga'&&runde[Math.max(0,match.winner)]>0||modus==='massaker'?3.2:2.5))zuEnde();};
   // ---------- Einstellungen anwenden ----------
   let grund=1,fest=0;beiAenderung(k=>{sound.mix(E);const r=document.documentElement.style;r.setProperty('--ks',E.ks);r.setProperty('--ko',E.ko);if(!k||k==='q'){const q=QS[E.q];grund=1/Math.min(globalThis.devicePixelRatio||1,q.pr);engine.setHardwareScalingLevel(grund);fest=0;stage.sun.shadowEnabled=q.sh>0;if(q.sh)stage.shadow.mapSize=q.sh;}if(k==='diff')auffrischen();});
