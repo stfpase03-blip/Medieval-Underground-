@@ -61,3 +61,6 @@ Auf Wunsch des Besitzers nach eigenem Ermessen verbessert, bleibt vorerst Test. 
 
 ## 0.16 – Kinn, Schwerthaltung, ruhigere Grafik
 Plattenkörper mit fremdem, offenem Kopf: statt des losen Halsrings ein Kinnreff aus Stahl am Kopf (figure.mjs), Bart und gezackter Haubenrand stehen nicht mehr über. Menü und Editor: Schwert senkrecht (createSchau); Kampfhaltung etwas gerader. Plattenrüstung mit geglätteten Normalen. Weniger Last: Hügel und Hände gröber, Blutstropfen nur wenn sie fliegen, Stufe „Hoch“ rendert mit höchstens 2,5facher statt 3facher Auflösung. Gemessen in Chrome mit Software-Grafik: Liga 604.000 → 495.000 Dreiecke je Bild. 69 Tests bestanden. Offen: echtes iPhone (Bildrate nicht gemessen).
+
+## Ein Hauptbranch
+Auf Wunsch des Besitzers liegt das Spiel jetzt auf `main`; das ist die Hauptversion. GitHub Pages liefert noch `claude/duell-stichwunden` aus. Bis der Besitzer Pages auf `main` umstellt, denselben Stand auf beide Branches laden; danach kann `claude/duell-stichwunden` weg. Das ersetzt den früheren Hinweis zum Pages-Branch.
