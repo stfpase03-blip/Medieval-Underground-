@@ -98,6 +98,8 @@ export function createBloodFx(B,scene,shadow){
   const wet=new B.PBRMaterial('blutstropfen',scene);wet.albedoColor=new B.Color3(.55,.015,.015);wet.metallic=0;wet.roughness=.4;wet.emissiveColor=new B.Color3(.035,.001,.001);
   const N=220,drop=B.MeshBuilder.CreateSphere('tropfen',{diameter:1,segments:4},scene);drop.material=wet;drop.isPickable=false;drop.alwaysSelectAsActiveMesh=true;
   const dm=new Float32Array(N*16);drop.thinInstanceSetBuffer('matrix',dm,16,false);
+  // Nur fliegende Tropfen zeichnen. Shader vorab übersetzen, damit der erste Treffer nicht ruckelt.
+  wet.forceCompilationAsync(drop,{useInstances:true}).catch(()=>{});drop.isVisible=false;
   const cv=new B.DynamicTexture('fleck',{width:512,height:512},scene,true),g=cv.getContext();
   // vier Fleckformen in einem Bild
   let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -114,10 +116,10 @@ export function createBloodFx(B,scene,shadow){
   const D=[];let next=0;
   const spray=(at,dir,n,speed,spread=.5,size=1)=>{for(let k=0;k<n;k++){const v=mul(norm(add(dir,[(Math.random()-.5)*2*spread,(Math.random()-.35)*1.6*spread,(Math.random()-.5)*2*spread])),speed*(.25+Math.random()*.9));D[next++%N]={p:at.slice(),v,s:(.004+Math.random()**2*.0105)*size,on:true};}};
   return {spray,splat,update(dt){
-      for(let i=0;i<N;i++){const d=D[i];if(!d||!d.on){dm.fill(0,i*16,i*16+16);dm[i*16+15]=1;continue;}
+      let k=0;for(let i=0;i<N;i++){const d=D[i];if(!d||!d.on)continue;
         d.v[1]-=9.81*dt;d.p=mad(d.p,d.v,dt);if(d.p[1]<.008){d.on=false;splat(d.p[0],d.p[2],d.s*(3.2+Math.random()*3.5));}
-        const sp=len(d.v),y=mul(d.v,1/(sp||1)),x=norm(cross(y,Math.abs(y[1])>.9?[1,0,0]:[0,1,0])),z=cross(x,y),l=d.s*(1+Math.min(3.2,sp*.55));dm.set([...mul(x,d.s),0,...mul(y,l),0,...mul(z,d.s),0,...d.p,1],i*16);}
-      drop.thinInstanceBufferUpdated('matrix');
+        const sp=len(d.v),y=mul(d.v,1/(sp||1)),x=norm(cross(y,Math.abs(y[1])>.9?[1,0,0]:[0,1,0])),z=cross(x,y),l=d.s*(1+Math.min(3.2,sp*.55));dm.set([...mul(x,d.s),0,...mul(y,l),0,...mul(z,d.s),0,...d.p,1],k++*16);}
+      drop.isVisible=k>0;if(k){drop.thinInstanceCount=k;drop.thinInstanceBufferUpdated('matrix');}
       for(const q of groups){q.s.forEach((e,i)=>{if(e.v&&e.r<e.to){e.r=Math.min(e.to,e.r+e.v*dt*(1.05-e.r/e.to));put(q,i);q.d=true;}});if(q.d){q.m.thinInstanceBufferUpdated('matrix');q.d=false;}}},
     clear(){D.length=0;for(const q of groups){q.s.length=0;q.b.fill(0);q.i=0;q.d=true;}}};
 }

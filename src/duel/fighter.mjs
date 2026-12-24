@@ -30,7 +30,7 @@ export function clipAt(k,t){const c=CLIPS[k],x=clamp(t*c.fps,0,c.n-1),i=Math.min
   for(const [n,l] of CH){o[n]=l===1?mix(a[j],b[j],u):l===4?qslerp(a.slice(j,j+4),b.slice(j,j+4),u):lerp(a.slice(j,j+3),b.slice(j,j+3),u);j+=l;}
   o.dir=norm(o.dir);return o;}
 export const clipLen=k=>(CLIPS[k].n-1)/CLIPS[k].fps;
-const GUARD={hilt:[-.25,1.04,.34],dir:[.12,.42,.9],pitch:.1,twist:-.16,crouch:.085,hips:-.34,head:.02,rate:11};
+const GUARD={hilt:[-.23,1.04,.34],dir:[.04,.42,.9],pitch:.1,twist:-.16,crouch:.085,hips:-.34,head:.02,rate:11};
 const X=[1,0,0],Z=[0,0,1];
 const spring=()=>({x:[0,0,0],v:[0,0,0]});
 const spr=(s,k,c,dt)=>{for(let i=0;i<3;i++){s.v[i]+=(-k*s.x[i]-c*s.v[i])*dt;s.x[i]+=s.v[i]*dt;}};
@@ -133,7 +133,7 @@ export function createFighter(rig,{plate=false,p=[0,0],yaw=0,seed=1,hart=1,grenz
     f.animate(dt,cmd,opp);};
   // ---------- Animation ----------
   const zielHaltung=(e,weak,opp)=>{const a=f.act,t=f.time,g={...GUARD};
-    g.hilt=[-.25,1.04-.12*weak-.05*e.lung-.09*e.armR,.34-.03*weak];g.dir=[.12,.42-.5*weak-.45*e.armR+.05*Math.sin(t*1.9),.9];
+    g.hilt=[-.23,1.04-.12*weak-.05*e.lung-.09*e.armR,.34-.03*weak];g.dir=[.04,.42-.5*weak-.45*e.armR+.05*Math.sin(t*1.9),.9];
     g.pitch+=.12*e.lung+.24*e.gut+.14*weak;g.head+=.12*e.lung+.2*e.gut+.35*weak;g.crouch+=.05*weak+.06*e.gut+.05*Math.max(e.legL,e.legR);
     if(a?.k==='stich'){const sh=toW([-.16,1.36,.12]),ziel=opp.aimPoint(a.aim);if(a.phase==='aus')a.aimW=null;else a.aimW??=ziel;
       const aim=a.aimW??ziel,d=norm(sub(aim,sh)),low=a.aim==='bein';

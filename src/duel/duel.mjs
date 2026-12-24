@@ -63,7 +63,9 @@ export function createMatch(rigs,armour,rnd=Math.random,opt=[{},{}]){
 }
 
 // Nur zum Anschauen: ein Kämpfer in Grundhaltung (Menü und Charakter-Editor)
-export function createSchau(rig,plate,yaw=0){const f=createFighter(rig,{plate,p:[0,0],yaw,seed:5}),weg={p:[0,0,9],alive:false,aimPoint:()=>[0,1.2,9]},m={F:[f],winner:null,ev:[],t:0,schau:true};m.step=dt=>{m.t+=dt;f.update(dt,{mz:0},weg);return [];};return m;}
+export function createSchau(rig,plate,yaw=0){const f=createFighter(rig,{plate,p:[0,0],yaw,seed:5}),weg={p:[0,0,9],alive:false,aimPoint:()=>[0,1.2,9]},m={F:[f],winner:null,ev:[],t:0,schau:true};
+  // Ruhehaltung für Menü und Editor: Schwert senkrecht, Arm locker
+  const ruhe={hilt:[-.32,.9,.3],dir:[0,1,.16],pitch:.02,twist:-.04,hips:-.1,crouch:.03,head:0};f.szene={...ruhe,rate:8,hand:[.12,-.5,.08]};Object.assign(f.cur,{...ruhe,hilt:ruhe.hilt.slice(),dir:ruhe.dir.slice()});m.step=dt=>{m.t+=dt;f.update(dt,{mz:0},weg);return [];};return m;}
 // Massaker: Räuber kommen in Wellen von links und rechts.
 // neu(platz,level) liefert {rig,plate,hart,ki} für einen Platz, frei(platz) gibt ihn zurück.
 export const wellenGroesse=lv=>3+2*lv,gleichzeitig=lv=>Math.min(3,1+Math.ceil(lv/2));

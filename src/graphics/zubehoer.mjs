@@ -20,8 +20,8 @@ const AL=.45,GRIFF=.085;
 export function handBauen(B,s,seite,faust,eisen){const T=[],q=seite,ca=Math.cos(AL),sa=Math.sin(AL),
     // o = vom Gelenk zum Griff, g = Klingenrichtung, p = Handfläche
     o=faust?[0,-sa,ca]:[0,0,1],g=faust?[0,ca,sa]:[0,1,0],M=[0,0,GRIFF],P=(a,b,c)=>new B.Vector3(q*c,M[1]+o[1]*a+g[1]*b,M[2]+o[2]*a+g[2]*b),
-    rohr=(pf,r,spitz=.82)=>{const n=pf.length-1;T.push(B.MeshBuilder.CreateTube('f',{path:pf,tessellation:14,radiusFunction:i=>r*(1-(1-spitz)*i/n),cap:0},s));for(const [v,k] of [[pf[0],1],[pf[n],spitz]]){const e=B.MeshBuilder.CreateSphere('k',{diameter:2*r*k,segments:10},s);e.position.copyFrom(v);T.push(e);}},
-    kugel=(v,x,y,z,dreh=faust?-AL:0)=>{const e=B.MeshBuilder.CreateSphere('p',{diameter:2,segments:16},s);e.scaling.set(x,y,z);e.position.copyFrom(v);e.rotation.x=-dreh;T.push(e);return e;};
+    rohr=(pf,r,spitz=.82)=>{const n=pf.length-1;T.push(B.MeshBuilder.CreateTube('f',{path:pf,tessellation:10,radiusFunction:i=>r*(1-(1-spitz)*i/n),cap:0},s));for(const [v,k] of [[pf[0],1],[pf[n],spitz]]){const e=B.MeshBuilder.CreateSphere('k',{diameter:2*r*k,segments:7},s);e.position.copyFrom(v);T.push(e);}},
+    kugel=(v,x,y,z,dreh=faust?-AL:0)=>{const e=B.MeshBuilder.CreateSphere('p',{diameter:2,segments:9},s);e.scaling.set(x,y,z);e.position.copyFrom(v);e.rotation.x=-dreh;T.push(e);return e;};
   // Handballen und Handrücken, Gelenk
   kugel(faust?P(-.046,-.008,-.012):P(-.044,0,0),.030,.052,.052);kugel(faust?P(-.022,.002,-.026):P(-.012,.002,-.004),faust?.020:.021,.052,.036);kugel(new B.Vector3(0,0,-.004),.033,.036,.040,0);
   for(let i=0;i<4;i++){const b=.0415-.0275*i,r=[.0162,.0168,.0162,.0146][i],pf=[];

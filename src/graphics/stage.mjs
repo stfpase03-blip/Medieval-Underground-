@@ -26,7 +26,7 @@ export function createStage(B,canvas,base='./assets/'){
   // Pflaster
   const gm=mat('pflaster',[.86,.84,.96],.9);const tex=n=>{const t=new B.Texture(base+'arena/'+n,s);t.uScale=t.vScale=75;t.anisotropicFilteringLevel=16;return t;};gm.albedoTexture=tex('cobble.jpg');gm.environmentIntensity=.9;gm.specularIntensity=.15;const ground=B.MeshBuilder.CreateGround('boden',{width:200,height:200},s);ground.material=gm;ground.receiveShadows=true;ground.isPickable=false;
   // Hügel
-  const hg=flach('huegel');for(const [x,z,w,h] of [[-34,-46,30,9],[4,-60,40,11],[38,-46,30,10],[-46,-8,22,7],[46,-6,22,7],[-30,42,30,9],[30,44,30,9]]){const q=B.MeshBuilder.CreateSphere('hg',{diameter:2,segments:32},s);q.scaling.set(w,h,w*.6);q.position.set(x,-1.5,z);q.material=hg;q.isPickable=false;backen(q,[.15,.34,.07]);q.freezeWorldMatrix();}
+  const hg=flach('huegel');for(const [x,z,w,h] of [[-34,-46,30,9],[4,-60,40,11],[38,-46,30,10],[-46,-8,22,7],[46,-6,22,7],[-30,42,30,9],[30,44,30,9]]){const q=B.MeshBuilder.CreateSphere('hg',{diameter:2,segments:18},s);q.scaling.set(w,h,w*.6);q.position.set(x,-1.5,z);q.material=hg;q.isPickable=false;backen(q,[.15,.34,.07]);q.freezeWorldMatrix();}
   // Wiesen und Gras
   const wiese=[[-13,-4.6,7,2.4],[13,-4.8,7,2.4],[-7.5,-5.4,3,1.3],[7.4,-6.2,4,1.4],[0,-7.4,5,1.1],[-10,8.3,6,2.2],[10,8.5,6,2.2],[0,8.6,6,1.6],[-23,-4.4,6,1.8],[23,-4.6,6,1.8],[-21,8.6,6,2.2],[21,8.8,6,2.2]],gr=mat('gras',[.17,.34,.05],1);
   for(const [i,[a,b,r,q]] of wiese.entries()){const c=B.MeshBuilder.CreateDisc('w',{radius:1,tessellation:36},s);c.rotation.x=-Math.PI/2;c.scaling.set(r,q,1);c.position.set(a,.012+i*.002,b);c.material=gr;c.receiveShadows=true;c.isPickable=false;}
